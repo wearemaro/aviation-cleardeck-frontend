@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useStore, usePerson } from "@/lib/store";
 import { bookability, fmtDate, fmtTime, fullName, validRelease, type Check } from "@/lib/logic";
-import { Button, Checks, Field, Modal, inputCls } from "./ui";
+import { Avatar, Button, Checks, Field, Modal, Select, inputCls } from "./ui";
 
 export function FlightModal({ open, onClose, reservationId }: { open: boolean; onClose: () => void; reservationId?: string }) {
   const st = useStore();
@@ -96,13 +96,17 @@ export function FlightModal({ open, onClose, reservationId }: { open: boolean; o
       ) : (
         <div className="space-y-4">
           <Field label="Zur Reservierung">
-            <select className={inputCls} value={resId} onChange={(e) => setResId(e.target.value)}>
-              {eligible.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {fmtDate(x.start)} {fmtTime(x.start)}–{fmtTime(x.end)} · {aircraft.find((y) => y.id === x.aircraftId)?.reg} · {fullName(person(x.pilotId))}{x.instructorId ? ` mit ${person(x.instructorId)?.code}` : ""}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={resId}
+              onChange={setResId}
+              options={eligible.map((x) => ({
+                value: x.id,
+                label: <><span className="font-data">{aircraft.find((y) => y.id === x.aircraftId)?.reg}</span> · {fullName(person(x.pilotId))}{x.instructorId ? ` mit ${person(x.instructorId)?.code}` : ""}</>,
+                text: `${fmtDate(x.start)} ${fmtTime(x.start)}–${fmtTime(x.end)} · ${aircraft.find((y) => y.id === x.aircraftId)?.reg} · ${fullName(person(x.pilotId))}`,
+                hint: `${fmtDate(x.start)} · ${fmtTime(x.start)}–${fmtTime(x.end)}`,
+                icon: <Avatar size="sm" code={person(x.pilotId)?.code} />,
+              }))}
+            />
           </Field>
           {existing > 0 && <p className="text-xs text-mute">Zu dieser Reservierung sind schon {existing} Flug/Flüge eingetragen – weiterer Flug (z. B. Rückflug) möglich.</p>}
           {a && !a.simulator && (

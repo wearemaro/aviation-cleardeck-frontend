@@ -6,7 +6,7 @@ import { ArrowLeft, TriangleAlert, Wrench } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { aircraftLight, bookability, can, daysUntil, fmtDateShort, maintenanceLight } from "@/lib/logic";
 import type { AircraftStatus } from "@/lib/mock";
-import { Badge, Button, Card, Dot, Field, Modal, PageHeader, Table, Td, inputCls } from "@/components/ui";
+import { Badge, Button, Card, Dot, Field, Modal, PageHeader, Segmented, Table, Td, inputCls } from "@/components/ui";
 import { DefectList, DefectModal } from "@/components/Defects";
 import { ReservationList } from "@/components/Reservations";
 
@@ -68,8 +68,8 @@ export default function AircraftDetail({ params }: { params: Promise<{ id: strin
             </div>
           </Card>
         )}
-        <Card title="Technische Mängel"><div className="-m-5"><DefectList items={defects.filter((d) => d.aircraftId === a.id)} /></div></Card>
-        <Card title="Kommende Reservierungen"><div className="-m-5"><ReservationList items={full ? upcoming : []} /></div>{!full && <p className="text-sm text-mute">Nur für Flugschulleitung und Fluglehrer sichtbar.</p>}</Card>
+        <Card title="Technische Mängel" flush><DefectList items={defects.filter((d) => d.aircraftId === a.id)} /></Card>
+        <Card title="Kommende Reservierungen" flush>{full ? <ReservationList items={upcoming} /> : <p className="px-5 py-8 text-center text-sm text-mute">Nur für Flugschulleitung und Fluglehrer sichtbar.</p>}</Card>
         {full && (
           <Card title="Flugzeugdokumente">
             <ul className="divide-y divide-line">
@@ -90,10 +90,8 @@ export default function AircraftDetail({ params }: { params: Promise<{ id: strin
       <DefectModal open={defOpen} onClose={() => setDefOpen(false)} aircraftId={a.id} />
       <Modal open={statusOpen} onClose={() => setStatusOpen(false)} title={`Status ${a.reg}`} footer={<><Button variant="ghost" onClick={() => setStatusOpen(false)}>Abbrechen</Button><Button disabled={status !== "AKTIV" && !reason.trim()} onClick={() => { st.setAircraftStatus(a.id, status, status === "AKTIV" ? undefined : reason); setStatusOpen(false); }}>Speichern</Button></>}>
         <div className="space-y-4">
-          <Field label="Status">
-            <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value as AircraftStatus)}>
-              <option value="AKTIV">aktiv</option><option value="WARTUNG">in Wartung</option><option value="AUSSER_BETRIEB">außer Betrieb</option>
-            </select>
+          <Field label="Status" as="div">
+            <Segmented<AircraftStatus> full value={status} onChange={setStatus} options={[{ value: "AKTIV", label: "aktiv", dot: "bg-emerald-500" }, { value: "WARTUNG", label: "in Wartung", dot: "bg-amber-400" }, { value: "AUSSER_BETRIEB", label: "außer Betrieb", dot: "bg-red-500" }]} />
           </Field>
           {status !== "AKTIV" && <Field label="Grund (Pflicht)"><input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>}
           {status !== "AKTIV" && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Betroffene künftige Reservierungen werden markiert, die Flugschulleitung kann umbuchen.</p>}

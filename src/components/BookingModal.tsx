@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
-import { bookability, checkBooking, fullName } from "@/lib/logic";
+import { aircraftLight, bookability, checkBooking, fullName } from "@/lib/logic";
 import { dayOffset, type ResKind } from "@/lib/mock";
-import { Button, Checks, Field, Modal, inputCls } from "./ui";
+import { Avatar, Button, Checks, Field, Modal, Segmented, Select, cx, inputCls } from "./ui";
 
 export function BookingModal({ open, onClose, preset }: { open: boolean; onClose: () => void; preset?: { aircraftId?: string; date?: string; hour?: number } }) {
   const st = useStore();
@@ -86,19 +86,26 @@ export function BookingModal({ open, onClose, preset }: { open: boolean; onClose
       <div className="grid gap-5 md:grid-cols-[1fr_280px]">
         <div className="space-y-4">
           {role === "ADMIN" && (
-            <div className="inline-flex rounded-lg border border-line p-0.5 text-sm">
-              <button onClick={() => setKind("FLUGSTUNDE")} className={`rounded-md px-3 py-1.5 ${kind !== "SPERRE" ? "bg-night text-white shadow-sm" : "text-mute"}`}>Buchung</button>
-              <button onClick={() => setKind("SPERRE")} className={`rounded-md px-3 py-1.5 ${kind === "SPERRE" ? "bg-night text-white shadow-sm" : "text-mute"}`}>Flugzeug-Sperre</button>
-            </div>
+            <Segmented value={kind === "SPERRE" ? "SPERRE" : "BUCHUNG"} onChange={(v) => setKind(v === "SPERRE" ? "SPERRE" : "FLUGSTUNDE")} options={[{ value: "BUCHUNG", label: "Buchung" }, { value: "SPERRE", label: "Flugzeug-Sperre" }]} />
           )}
           <div className="grid grid-cols-2 gap-3">
             <Field label="Flugzeug">
-              <select className={inputCls} value={aircraftId} onChange={(e) => setAircraftId(e.target.value)}>
-                {aircraft.map((a) => {
+              <Select
+                value={aircraftId}
+                onChange={setAircraftId}
+                menuMinWidth={280}
+                options={aircraft.map((a) => {
                   const b = bookability(a, maintenance, defects);
-                  return <option key={a.id} value={a.id}>{a.reg} · {a.type}{b.ok ? "" : " (nicht buchbar)"}</option>;
+                  const light = aircraftLight(a, maintenance);
+                  return {
+                    value: a.id,
+                    label: <span className="font-data">{a.reg}</span>,
+                    text: a.reg,
+                    hint: b.ok ? a.type : <span className="text-red-600">{b.reason}</span>,
+                    icon: <span className={cx("h-2.5 w-2.5 shrink-0 rounded-full", !b.ok ? "bg-red-500" : light === "gelb" ? "bg-amber-400" : "bg-emerald-500")} />,
+                  };
                 })}
-              </select>
+              />
             </Field>
             <Field label="Datum">
               <input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
@@ -118,16 +125,26 @@ export function BookingModal({ open, onClose, preset }: { open: boolean; onClose
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <Field label="Pilot (Pflicht)">
-                <select className={inputCls} value={pilotId} onChange={(e) => setPilotId(e.target.value)} disabled={role === "STUDENT" || role === "CHARTER"}>
-                  <option value="">– wählen –</option>
-                  {pilots.map((p) => <option key={p.id} value={p.id}>{p.code} · {fullName(p)} ({p.member === "STUDENT" ? "Schüler" : "Charter"})</option>)}
-                </select>
+                <Select
+                  value={pilotId}
+                  onChange={setPilotId}
+                  disabled={role === "STUDENT" || role === "CHARTER"}
+                  placeholder="Pilot wählen"
+                  menuMinWidth={260}
+                  options={pilots.map((p) => ({ value: p.id, label: fullName(p), hint: `${p.code} · ${p.member === "STUDENT" ? "Flugschüler" : "Charterpilot"}`, icon: <Avatar size="sm" code={p.code} /> }))}
+                />
               </Field>
               <Field label="Fluglehrer" hint={pilot?.member === "STUDENT" ? "Leer lassen = Alleinflug (Freigabe nötig)" : undefined}>
-                <select className={inputCls} value={instructorId} onChange={(e) => setInstructorId(e.target.value)} disabled={role === "CHARTER"}>
-                  <option value="">– ohne Fluglehrer –</option>
-                  {instructors.map((p) => <option key={p.id} value={p.id}>{p.code} · {fullName(p)}</option>)}
-                </select>
+                <Select
+                  value={instructorId}
+                  onChange={setInstructorId}
+                  disabled={role === "CHARTER"}
+                  menuMinWidth={260}
+                  options={[
+                    { value: "", label: "Ohne Fluglehrer", hint: "Alleinflug / Charter", icon: <Avatar size="sm" code="–" /> },
+                    ...instructors.map((p) => ({ value: p.id, label: fullName(p), hint: p.code, icon: <Avatar size="sm" code={p.code} /> })),
+                  ]}
+                />
               </Field>
             </div>
           )}

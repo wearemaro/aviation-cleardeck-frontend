@@ -4,7 +4,7 @@ import { useState } from "react";
 import { UserPlus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { can, fullName } from "@/lib/logic";
-import { Badge, Button, Card, Field, Modal, PageHeader, Table, Td, cx, inputCls } from "@/components/ui";
+import { Badge, Button, Card, Field, Modal, PageHeader, Segmented, Table, Td, cx, inputCls } from "@/components/ui";
 
 type Filter = "alle" | "fi" | "student" | "charter";
 
@@ -60,11 +60,11 @@ export default function PeoplePage() {
           </Field>
           <div />
           <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.instructor} onChange={(e) => setForm({ ...form, instructor: e.target.checked })} /> Fluglehrer</label>
-          <Field label="Mitglied als …">
-            <select className={inputCls} value={form.member} onChange={(e) => setForm({ ...form, member: e.target.value as "" | "STUDENT" | "CHARTER" })}>
-              <option value="">– keins –</option><option value="STUDENT">Flugschüler</option><option value="CHARTER">Charterpilot</option>
-            </select>
-          </Field>
+          <div className="col-span-2">
+            <Field label="Mitglied als …" as="div">
+              <Segmented<"" | "STUDENT" | "CHARTER"> full value={form.member} onChange={(member) => setForm({ ...form, member })} options={[{ value: "", label: "keins" }, { value: "STUDENT", label: "Flugschüler" }, { value: "CHARTER", label: "Charterpilot" }]} />
+            </Field>
+          </div>
         </div>
       </Modal>
     </>

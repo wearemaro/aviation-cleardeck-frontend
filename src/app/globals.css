@@ -23,6 +23,8 @@
   --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-pop: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  --animate-route: route 2.4s linear infinite;
+  @keyframes route { to { stroke-dashoffset: -26; } }
   @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 }
 

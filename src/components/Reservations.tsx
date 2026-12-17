@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check as CheckIcon, PenLine, X } from "lucide-react";
+import { Ban, Check as CheckIcon, PenLine, X } from "lucide-react";
 import { useStore, usePerson } from "@/lib/store";
 import { can, fmtDate, fmtTime, fullName } from "@/lib/logic";
 import { cancelReasons, type Reservation } from "@/lib/mock";
-import { Badge, Button, Field, Modal, inputCls } from "./ui";
+import { Avatar, Badge, Button, Chips, Field, IconButton, Modal, inputCls } from "./ui";
 import { FlightModal } from "./FlightModal";
 
 export const kindLabel = { FLUGSTUNDE: "Flugstunde", ALLEINFLUG: "Alleinflug", CHARTER: "Charter", SPERRE: "Sperre" } as const;
@@ -51,35 +51,33 @@ export function ReservationList({ items, compact }: { items: Reservation[]; comp
             (role === "ADMIN" || (role === "INSTRUCTOR" && (r.instructorId === me?.id || (r.kind === "CHARTER" && r.pilotId === me?.id))) || (role === "STUDENT" && r.kind === "ALLEINFLUG" && mine) || (role === "CHARTER" && mine));
           const nFlights = flights.filter((f) => f.reservationId === r.id).length;
           return (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition hover:bg-paper/60">
-              <div className="w-28 shrink-0">
+            <li key={r.id} className="flex items-center gap-4 px-5 py-3 transition hover:bg-paper/60">
+              <div className="w-[92px] shrink-0">
                 <div className="text-[13px] font-medium tabular-nums">{fmtTime(r.start)}–{fmtTime(r.end)}</div>
                 {!compact && <div className="text-xs text-mute">{fmtDate(r.start)}</div>}
               </div>
-              <span className={`rounded-full border-l-[3px] px-2.5 py-0.5 text-[11.5px] font-medium ${kindColor[r.kind]}`}>{kindLabel[r.kind]}</span>
+              <span className={`hidden w-[92px] shrink-0 rounded-full border-l-[3px] px-2.5 py-0.5 text-center text-[11.5px] font-medium sm:inline-block ${kindColor[r.kind]}`}>{kindLabel[r.kind]}</span>
+              <Avatar size="sm" code={r.kind === "SPERRE" ? "—" : person(r.pilotId)?.code} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">
-                  <span className="font-data">{a?.reg}</span> <span className="font-normal text-mute">· {a?.type}</span>
+                  {r.kind === "SPERRE" ? r.purpose : fullName(person(r.pilotId))}
+                  {r.instructorId && <span className="font-normal text-mute"> · FI {person(r.instructorId)?.code}</span>}
                 </div>
                 <div className="truncate text-xs text-mute">
-                  {r.kind === "SPERRE" ? r.purpose : <>{fullName(person(r.pilotId))}{r.instructorId && ` · FI ${person(r.instructorId)?.code}`}</>}
+                  <span className="font-data">{a?.reg}</span> · {a?.type}
                   {nFlights > 0 && ` · ${nFlights} Flug${nFlights > 1 ? "e" : ""} eingetragen`}
                 </div>
               </div>
-              <StatusBadge r={r} />
-              <div className="flex gap-1">
+              <div className="hidden w-[104px] shrink-0 md:block"><StatusBadge r={r} /></div>
+              <div className="flex w-[104px] shrink-0 justify-end gap-0.5">
                 {r.status === "ANGEFRAGT" && can.confirmReservations(role!) && (
                   <>
-                    <Button variant="subtle" className="!px-2 !py-1 text-emerald-700" onClick={() => confirmReservation(r.id, true)}><CheckIcon size={15} /> Bestätigen</Button>
-                    <Button variant="subtle" className="!px-2 !py-1 text-red-600" onClick={() => confirmReservation(r.id, false)}>Ablehnen</Button>
+                    <IconButton label="Bestätigen" tone="green" onClick={() => confirmReservation(r.id, true)}><CheckIcon size={17} /></IconButton>
+                    <IconButton label="Ablehnen" tone="red" onClick={() => confirmReservation(r.id, false)}><Ban size={16} /></IconButton>
                   </>
                 )}
-                {canFlight && (
-                  <Button variant="subtle" className="!px-2 !py-1" onClick={() => { setFlightFor(r.id); setFlightOpen(true); }}><PenLine size={15} /> Flug eintragen</Button>
-                )}
-                {canCancel && (
-                  <Button variant="subtle" className="!px-2 !py-1 text-mute" onClick={() => setCancel(r)}><X size={15} /> Stornieren</Button>
-                )}
+                {canFlight && <IconButton label="Flug eintragen" onClick={() => { setFlightFor(r.id); setFlightOpen(true); }}><PenLine size={16} /></IconButton>}
+                {canCancel && <IconButton label="Stornieren" onClick={() => setCancel(r)}><X size={17} /></IconButton>}
               </div>
             </li>
           );
@@ -103,8 +101,8 @@ function CancelModal({ r, onClose }: { r: Reservation | null; onClose: () => voi
       footer={<><Button variant="ghost" onClick={onClose}>Zurück</Button><Button variant="danger" onClick={() => { cancelReservation(r!.id, reason); onClose(); }}>Stornieren</Button></>}
     >
       <div className="space-y-4">
-        <Field label="Grund (Pflicht)">
-          <select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)}>{cancelReasons.map((c) => <option key={c}>{c}</option>)}</select>
+        <Field label="Grund (Pflicht)" as="div">
+          <Chips value={reason} onChange={setReason} options={cancelReasons} />
         </Field>
         <Field label="Freitext (optional)" hint="Bitte keine Gesundheitsangaben eintragen. Sichtbar nur für Flugschulleitung und Betroffene.">
           <textarea className={inputCls} rows={3} value={text} onChange={(e) => setText(e.target.value)} />

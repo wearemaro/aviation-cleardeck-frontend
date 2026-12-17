@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useStore, usePerson } from "@/lib/store";
 import { can, dummyIso, fmtDateShort, fullName, isoNowDay, validRelease } from "@/lib/logic";
 import { exercises, type SoloRelease } from "@/lib/mock";
-import { Badge, Button, Card, Field, Modal, PageHeader, inputCls } from "@/components/ui";
+import { Badge, Button, Card, Field, Modal, PageHeader, Segmented, Select, inputCls } from "@/components/ui";
 
 const gradeLabel = { 1: "sehr gut", 2: "gut", 3: "üben", 4: "wiederholen" } as const;
+const gradeDot = { 1: "bg-emerald-500", 2: "bg-sky", 3: "bg-amber-400", 4: "bg-red-500" } as const;
 
 export default function TrainingPage() {
   const st = useStore();
@@ -98,15 +99,15 @@ export default function TrainingPage() {
 
       <Modal open={relOpen} onClose={() => setRelOpen(false)} title={`Alleinflugfreigabe für ${fullName(s)}`} footer={<><Button variant="ghost" onClick={() => setRelOpen(false)}>Abbrechen</Button><Button onClick={() => { st.grantRelease({ studentId: sel, instructorId: me?.id ?? "p-pla", scope, validUntil: until }); setRelOpen(false); }}>Erteilen</Button></>}>
         <div className="space-y-4">
-          <Field label="Umfang"><select className={inputCls} value={scope} onChange={(e) => setScope(e.target.value as SoloRelease["scope"])}><option>Platzrunden</option><option>Lokal</option><option>Überland</option></select></Field>
+          <Field label="Umfang" as="div"><Segmented full value={scope} onChange={setScope} options={(["Platzrunden", "Lokal", "Überland"] as SoloRelease["scope"][]).map((v) => ({ value: v, label: v }))} /></Field>
           <Field label="Gültig bis"><input type="date" className={inputCls} value={until} onChange={(e) => setUntil(e.target.value)} /></Field>
           {role === "ADMIN" && <p className="text-xs text-mute">Als Flugschulleitung erteilst du die Freigabe für einen Fluglehrer.</p>}
         </div>
       </Modal>
       <Modal open={lesOpen} onClose={() => setLesOpen(false)} title={`Bewertung für ${fullName(s)}`} footer={<><Button variant="ghost" onClick={() => setLesOpen(false)}>Abbrechen</Button><Button onClick={() => { st.addLesson({ studentId: sel, instructorId: me?.id ?? "p-pla", date: isoNowDay(), exerciseId: ex, grade, note }); setLesOpen(false); setNote(""); }}>Speichern</Button></>}>
         <div className="space-y-4">
-          <Field label="Übung"><select className={inputCls} value={ex} onChange={(e) => setEx(e.target.value)}>{exercises.map((e) => <option key={e.id} value={e.id}>{e.phase} · {e.title}</option>)}</select></Field>
-          <Field label="Bewertung"><select className={inputCls} value={grade} onChange={(e) => setGrade(Number(e.target.value) as 1 | 2 | 3 | 4)}>{([1, 2, 3, 4] as const).map((g) => <option key={g} value={g}>{gradeLabel[g]}</option>)}</select></Field>
+          <Field label="Übung"><Select value={ex} onChange={setEx} options={exercises.map((e) => ({ value: e.id, label: e.title, group: e.phase, text: `${e.phase} · ${e.title}` }))} /></Field>
+          <Field label="Bewertung" as="div"><Segmented full value={grade} onChange={setGrade} options={([1, 2, 3, 4] as const).map((g) => ({ value: g, label: gradeLabel[g], dot: gradeDot[g] }))} /></Field>
           <Field label="Bemerkung"><textarea className={inputCls} rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         </div>
       </Modal>

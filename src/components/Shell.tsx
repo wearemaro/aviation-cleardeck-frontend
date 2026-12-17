@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BookOpen, CalendarDays, FileText, GraduationCap, History, LayoutDashboard, LogOut, Menu, Plane, Search, Settings, TriangleAlert, Users, X,
+  BookOpen, CalendarDays, FileText, GraduationCap, History, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Plane, Search, Settings, TriangleAlert, Users, X,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { can, roleLabel } from "@/lib/logic";
-import { demoUsers, organizations, type Role } from "@/lib/mock";
-import { cx } from "./ui";
+import { demoUsers, organizations, persons, type Role } from "@/lib/mock";
+import { Avatar, Select, cx } from "./ui";
 import { LogoFull, LogoMark } from "./Logo";
+import { LoginSky } from "./LoginSky";
 
 const nav = [
   { href: "/", label: "Übersicht", icon: LayoutDashboard, show: () => true },
@@ -24,6 +25,16 @@ const nav = [
   { href: "/protokoll", label: "Änderungsprotokoll", icon: History, show: (r: Role) => can.seeAudit(r) },
   { href: "/einstellungen", label: "Einstellungen", icon: Settings, show: () => true },
 ];
+
+const roles = Object.keys(demoUsers) as Role[];
+const demoPerson = (r: Role) => persons.find((p) => p.id === demoUsers[r].personId);
+const demoName = (r: Role) => { const p = demoPerson(r); return p ? `${p.firstName} ${p.lastName}` : "Büro"; };
+const demoCode = (r: Role) => demoPerson(r)?.code ?? "ADM";
+
+function OrgBadge({ name }: { name: string }) {
+  const initials = name.replace("Flugschule ", "").slice(0, 2).toUpperCase();
+  return <span className="bg-horizon grid h-8 w-8 shrink-0 place-items-center rounded-xl font-data text-[11px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(240,36,122,0.6)]">{initials}</span>;
+}
 
 function Aurora({ strong }: { strong?: boolean }) {
   return (
@@ -56,13 +67,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="relative px-3">
-        <label className="block rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
-          <span className="block font-data text-[10px] uppercase tracking-[0.14em] text-white/40">Flugschule</span>
-          <select value={orgId} onChange={(e) => setOrg(e.target.value)} disabled={role !== "ADMIN"} className="-ml-1 w-full bg-transparent text-sm font-medium text-white outline-none disabled:opacity-90">
-            {organizations.map((o) => <option key={o.id} value={o.id} className="text-ink">{o.name}</option>)}
-          </select>
-          <span className="block font-data text-[10px] text-white/40">{org.airfield}</span>
-        </label>
+        <Select
+          dark
+          value={orgId}
+          onChange={setOrg}
+          disabled={role !== "ADMIN"}
+          options={organizations.map((o) => ({ value: o.id, label: o.name, hint: o.airfield, icon: <OrgBadge name={o.name} /> }))}
+          className="w-full"
+          triggerClassName="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 text-left transition enabled:hover:border-white/20 enabled:hover:bg-white/[0.07] disabled:cursor-default"
+          trigger={(_, isOpen) => (
+            <>
+              <OrgBadge name={org.name} />
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-[13px] font-medium text-white">{org.name}</span>
+                <span className="block truncate font-data text-[10.5px] text-white/40">{org.airfield}</span>
+              </span>
+              {role === "ADMIN" && <ChevronsUpDown size={15} className={cx("shrink-0 text-white/40 transition group-hover:text-white/70", isOpen && "text-white/80")} />}
+            </>
+          )}
+        />
       </div>
       <nav className="relative mt-5 flex-1 space-y-0.5 px-3">
         {items.map((n) => {
@@ -86,12 +109,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
       <div className="relative p-3">
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-          <div className="font-data text-[10px] uppercase tracking-[0.14em] text-white/40">Demo · Rolle wechseln</div>
-          <select value={role} onChange={(e) => login(e.target.value as Role)} className="mt-1 w-full bg-transparent text-sm font-medium text-white outline-none">
-            {(Object.keys(demoUsers) as Role[]).map((r) => <option key={r} value={r} className="text-ink">{demoUsers[r].label}</option>)}
-          </select>
-        </div>
+        <div className="mb-1.5 px-1 font-data text-[10px] uppercase tracking-[0.14em] text-white/35">Demo · Rolle wechseln</div>
+        <Select
+          dark
+          value={role}
+          onChange={(r) => login(r as Role)}
+          options={roles.map((r) => ({ value: r, label: roleLabel[r], hint: demoName(r), icon: <Avatar dark size="sm" code={demoCode(r)} /> }))}
+          className="w-full"
+          triggerClassName="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 text-left transition hover:border-white/20 hover:bg-white/[0.07]"
+          trigger={() => (
+            <>
+              <Avatar dark size="sm" code={demoCode(role)} />
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-[13px] font-medium text-white">{demoName(role)}</span>
+                <span className="block truncate text-[11px] text-white/45">{roleLabel[role]}</span>
+              </span>
+              <ChevronsUpDown size={15} className="shrink-0 text-white/40 transition group-hover:text-white/70" />
+            </>
+          )}
+        />
         <button onClick={logout} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/50 transition hover:bg-white/[0.04] hover:text-white"><LogOut size={16} /> Abmelden</button>
       </div>
     </div>
@@ -137,7 +173,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
 function Login({ onLogin }: { onLogin: (r: Role) => void }) {
   const [email, setEmail] = useState("admin@flugschule.test");
-  const roles = Object.keys(demoUsers) as Role[];
   const submit = () => {
     const r = roles.find((x) => demoUsers[x].email === email.trim().toLowerCase());
     onLogin(r ?? "ADMIN");
@@ -146,6 +181,7 @@ function Login({ onLogin }: { onLogin: (r: Role) => void }) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-night text-white">
       <Aurora strong />
+      <LoginSky />
       <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="animate-rise">
