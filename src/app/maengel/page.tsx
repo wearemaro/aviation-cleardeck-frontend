@@ -12,7 +12,7 @@ export default function DefectsPage() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <PageHeader title="Technische Mängel" sub={can.seeReporterName(role!) ? "Alle gemeldeten Mängel" : "Alle gemeldeten Mängel – ohne Namen der Meldenden"} actions={<Button onClick={() => setOpen(true)}><TriangleAlert size={16} /> Mangel melden</Button>} />
+      <PageHeader title="Technische Mängel" sub={can.seeReporterName(role!) ? "Alle gemeldeten Mängel" : "Alle gemeldeten Mängel – ohne Namen der Meldenden"} actions={<Button variant="accent" onClick={() => setOpen(true)}><TriangleAlert size={16} /> Mangel melden</Button>} />
       <Card><DefectList items={defects} showAircraft /></Card>
       <DefectModal open={open} onClose={() => setOpen(false)} />
     </>

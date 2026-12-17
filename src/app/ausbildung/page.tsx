@@ -42,7 +42,7 @@ export default function TrainingPage() {
                   <li key={p.id}>
                     <button onClick={() => setSel(p.id)} className={`w-full rounded-lg px-3 py-2 text-left ${sel === p.id ? "bg-sky-50" : "hover:bg-slate-50"}`}>
                       <div className="text-sm font-medium">{p.code} · {fullName(p)}</div>
-                      <div className="mt-1 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-sky-500" style={{ width: `${(n / exercises.length) * 100}%` }} /></div>
+                      <div className="mt-1 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-horizon" style={{ width: `${(n / exercises.length) * 100}%` }} /></div>
                     </button>
                   </li>
                 );

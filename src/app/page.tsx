@@ -30,7 +30,7 @@ export default function Home() {
   const actions = (
     <>
       <Button variant="ghost" onClick={() => setFl(true)}><PenLine size={16} /> Flug eintragen</Button>
-      <Button onClick={() => setBook(true)}><CalendarPlus size={16} /> Neue Buchung</Button>
+      <Button variant="accent" onClick={() => setBook(true)}><CalendarPlus size={16} /> Neue Buchung</Button>
     </>
   );
 
@@ -60,7 +60,7 @@ export default function Home() {
                         <div className="flex items-center gap-3">
                           <Dot light={aircraftLight(a, maintenance)} />
                           <div>
-                            <div className="text-sm font-medium">{a.reg}</div>
+                            <div className="font-data text-sm font-medium">{a.reg}</div>
                             <div className="text-xs text-mute">{a.type}</div>
                           </div>
                         </div>
@@ -129,8 +129,8 @@ export default function Home() {
                 const pct = Math.round((done.size / exercises.length) * 100);
                 return (
                   <>
-                    <div className="flex items-end justify-between"><span className="text-3xl font-semibold">{pct}%</span><span className="text-sm text-mute">{done.size} von {exercises.length} Übungen</span></div>
-                    <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-sky-500" style={{ width: `${pct}%` }} /></div>
+                    <div className="flex items-end justify-between"><span className="font-display text-4xl font-medium text-horizon">{pct}%</span><span className="text-sm text-mute">{done.size} von {exercises.length} Übungen</span></div>
+                    <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-horizon" style={{ width: `${pct}%` }} /></div>
                     <div className="mt-3 text-sm text-mute">Nächste Übung: <span className="text-ink">{exercises.find((e) => !done.has(e.id))?.title}</span></div>
                   </>
                 );

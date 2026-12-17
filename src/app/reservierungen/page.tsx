@@ -37,13 +37,13 @@ export default function ReservationsPage() {
       <PageHeader
         title="Reservierungen"
         sub={seeAll ? "Alle Buchungen der Flugschule" : "Deine Buchungen. Fremde Buchungen siehst du nur als „belegt“."}
-        actions={<Button onClick={() => setBook({ date: dayStr })}><CalendarPlus size={16} /> Neue Buchung</Button>}
+        actions={<Button variant="accent" onClick={() => setBook({ date: dayStr })}><CalendarPlus size={16} /> Neue Buchung</Button>}
       />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-sm">
           {(["plan", "liste"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={cx("rounded-md px-3 py-1.5", tab === t ? "bg-navy text-white" : "text-mute")}>{t === "plan" ? "Tagesplan" : "Liste"}</button>
+            <button key={t} onClick={() => setTab(t)} className={cx("rounded-md px-3 py-1.5", tab === t ? "bg-night text-white shadow-sm" : "text-mute")}>{t === "plan" ? "Tagesplan" : "Liste"}</button>
           ))}
         </div>
         {tab === "plan" && (
@@ -64,7 +64,7 @@ export default function ReservationsPage() {
                 <div className="w-44 shrink-0 px-4 py-2 text-xs font-medium text-mute">Flugzeug</div>
                 <div className="relative h-8 flex-1">
                   {Array.from({ length: H1 - H0 }, (_, i) => (
-                    <div key={i} className="absolute top-2 -translate-x-1/2 text-[11px] tabular-nums text-mute" style={{ left: pct(H0 + i) }}>{String(H0 + i).padStart(2, "0")}</div>
+                    <div key={i} className="absolute top-2 -translate-x-1/2 text-[10.5px] tabular-nums text-mute" style={{ left: pct(H0 + i) }}>{String(H0 + i).padStart(2, "0")}</div>
                   ))}
                 </div>
               </div>
@@ -74,7 +74,7 @@ export default function ReservationsPage() {
                 return (
                   <div key={a.id} className="flex border-b border-line last:border-0">
                     <div className="w-44 shrink-0 px-4 py-3">
-                      <div className="text-sm font-medium">{a.reg}</div>
+                      <div className="font-data text-sm font-medium">{a.reg}</div>
                       <div className="truncate text-xs text-mute">{a.type}</div>
                       {!b.ok && <div className="mt-0.5 truncate text-[11px] text-red-600" title={b.reason}>{b.reason}</div>}
                     </div>
@@ -95,7 +95,7 @@ export default function ReservationsPage() {
                       {Array.from({ length: H1 - H0 }, (_, i) => (
                         <div key={i} className="absolute inset-y-0 border-l border-line/70" style={{ left: pct(H0 + i) }} />
                       ))}
-                      {isToday && <div className="absolute inset-y-0 z-10 w-px bg-red-500" style={{ left: pct(nowH) }} />}
+                      {isToday && nowH > H0 && nowH < H1 && <div className="absolute inset-y-0 z-10 w-[2px] bg-gradient-to-b from-sky to-accent shadow-[0_0_12px_2px_rgba(240,36,122,0.45)]" style={{ left: pct(nowH) }}><span className="absolute -left-[3px] -top-[3px] h-2 w-2 rounded-full bg-accent" /></div>}
                       {rs.map((r) => {
                         const s = sameDay(r.start, day) ? hourFloat(r.start) : H0;
                         const e = sameDay(r.end, day) ? hourFloat(r.end) : H1;
@@ -104,7 +104,7 @@ export default function ReservationsPage() {
                           <div
                             key={r.id}
                             onClick={(ev) => ev.stopPropagation()}
-                            className={cx("absolute top-2 bottom-2 overflow-hidden rounded-md border-l-4 px-2 py-1 text-[11px] leading-tight shadow-sm", visible ? kindColor[r.kind] : "border-slate-400 bg-slate-200 text-slate-600", r.status === "ANGEFRAGT" && "border-dashed opacity-80")}
+                            className={cx("absolute top-2 bottom-2 overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-[11px] leading-tight backdrop-blur-sm transition hover:-translate-y-px hover:shadow-md", visible ? kindColor[r.kind] : "border-slate-400 bg-slate-200 text-slate-600", r.status === "ANGEFRAGT" && "border-dashed opacity-80")}
                             style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})` }}
                             title={`${fmtTime(r.start)}–${fmtTime(r.end)}`}
                           >

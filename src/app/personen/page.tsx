@@ -23,10 +23,10 @@ export default function PeoplePage() {
 
   return (
     <>
-      <PageHeader title="Personen" sub="Jeder Mensch ist genau eine Person mit eindeutigem Kürzel (3LC)" actions={can.managePeople(role!) && <Button onClick={() => setOpen(true)}><UserPlus size={16} /> Person anlegen</Button>} />
+      <PageHeader title="Personen" sub="Jeder Mensch ist genau eine Person mit eindeutigem Kürzel (3LC)" actions={can.managePeople(role!) && <Button variant="accent" onClick={() => setOpen(true)}><UserPlus size={16} /> Person anlegen</Button>} />
       <div className="mb-4 inline-flex rounded-lg border border-line bg-white p-0.5 text-sm">
         {([["alle", "Alle"], ["fi", "Fluglehrer"], ["student", "Flugschüler"], ["charter", "Charterpiloten"]] as [Filter, string][]).map(([k, l]) => (
-          <button key={k} onClick={() => setF(k)} className={cx("rounded-md px-3 py-1.5", f === k ? "bg-navy text-white" : "text-mute")}>{l}</button>
+          <button key={k} onClick={() => setF(k)} className={cx("rounded-md px-3 py-1.5", f === k ? "bg-night text-white shadow-sm" : "text-mute")}>{l}</button>
         ))}
       </div>
       <Card>

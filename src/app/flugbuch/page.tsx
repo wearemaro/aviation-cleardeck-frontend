@@ -27,7 +27,7 @@ export default function LogbookPage() {
 
   return (
     <>
-      <PageHeader title="Flugbuch" sub={all ? "Alle Flüge der Flugschule · Zeiten in UTC" : "Deine Flüge · Zeiten in UTC"} actions={<Button onClick={() => setOpen(true)}><PenLine size={16} /> Flug eintragen</Button>} />
+      <PageHeader title="Flugbuch" sub={all ? "Alle Flüge der Flugschule · Zeiten in UTC" : "Deine Flüge · Zeiten in UTC"} actions={<Button variant="accent" onClick={() => setOpen(true)}><PenLine size={16} /> Flug eintragen</Button>} />
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Flüge" value={items.length} />
         <Stat label="Flugzeit" value={fmtDuration(flightMin)} />

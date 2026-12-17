@@ -90,7 +90,7 @@ export function FlightModal({ open, onClose, reservationId }: { open: boolean; o
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Flug eintragen" wide footer={<><Button variant="ghost" onClick={onClose}>Abbrechen</Button><Button onClick={save} disabled={blocked}>Speichern</Button></>}>
+    <Modal open={open} onClose={onClose} title="Flug eintragen" wide footer={<><Button variant="ghost" onClick={onClose}>Abbrechen</Button><Button variant="accent" onClick={save} disabled={blocked}>Speichern</Button></>}>
       {!eligible.length ? (
         <p className="text-sm text-mute">Keine Reservierung, zu der du einen Flug eintragen kannst. {role === "STUDENT" && "Flugschüler tragen nur ihre Alleinflüge ein – Flugstunden trägt der Fluglehrer ein."}</p>
       ) : (

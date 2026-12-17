@@ -1,6 +1,6 @@
-# FlightOps – klickbarer Dummy
+# Aviation ClearDeck – klickbarer Dummy
 
-Klickbarer Prototyp der Flugschulverwaltung FlightOps. Alle Daten sind Beispieldaten im Browser,
+Klickbarer Prototyp der Flugschulverwaltung Aviation ClearDeck. Alle Daten sind Beispieldaten im Browser,
 nichts wird gespeichert (Neuladen setzt alles zurück). Backend (Supabase) folgt später.
 
 ## Ausprobieren
@@ -22,3 +22,8 @@ npm run dev
 ## Vercel
 Repository in Vercel importieren – Framework „Next.js“ wird automatisch erkannt, keine
 Umgebungsvariablen nötig. Region Frankfurt (`fra1`) ist in `vercel.json` gesetzt.
+
+## Marke
+- Basis: Navy `#0B2545` · Primär: Himmelblau `#38BDF8` · Akzent: Pink `#F0247A` · Verlauf „Horizont“ Himmelblau → Violett → Pink (Logo, aktive Elemente) · Schriften: Unbounded (Überschriften), Geist (Text), Geist Mono (Zeiten, Kennzeichen)
+- Gelb, Rot und Grün sind für Status (Wartungsampel, gesperrt, buchbar) reserviert.
+- Logo als SVG in `public/brand/` (mark, full, wordmark), Favicon in `src/app/icon.svg`.

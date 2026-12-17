@@ -10,9 +10,9 @@ import { FlightModal } from "./FlightModal";
 
 export const kindLabel = { FLUGSTUNDE: "Flugstunde", ALLEINFLUG: "Alleinflug", CHARTER: "Charter", SPERRE: "Sperre" } as const;
 export const kindColor = {
-  FLUGSTUNDE: "bg-sky-100 border-sky-400 text-sky-900",
-  ALLEINFLUG: "bg-violet-100 border-violet-400 text-violet-900",
-  CHARTER: "bg-emerald-100 border-emerald-500 text-emerald-900",
+  FLUGSTUNDE: "bg-sky/15 border-sky text-sky-900",
+  ALLEINFLUG: "bg-[#8b7cf6]/15 border-[#8b7cf6] text-[#3b2f8f]",
+  CHARTER: "bg-teal-400/15 border-teal-500 text-teal-900",
   SPERRE: "bg-slate-200 border-slate-500 text-slate-700 bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.05)_6px,rgba(0,0,0,0.05)_12px)]",
 } as const;
 
@@ -51,15 +51,15 @@ export function ReservationList({ items, compact }: { items: Reservation[]; comp
             (role === "ADMIN" || (role === "INSTRUCTOR" && (r.instructorId === me?.id || (r.kind === "CHARTER" && r.pilotId === me?.id))) || (role === "STUDENT" && r.kind === "ALLEINFLUG" && mine) || (role === "CHARTER" && mine));
           const nFlights = flights.filter((f) => f.reservationId === r.id).length;
           return (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition hover:bg-paper/60">
               <div className="w-28 shrink-0">
-                <div className="text-sm font-medium tabular-nums">{fmtTime(r.start)}–{fmtTime(r.end)}</div>
+                <div className="text-[13px] font-medium tabular-nums">{fmtTime(r.start)}–{fmtTime(r.end)}</div>
                 {!compact && <div className="text-xs text-mute">{fmtDate(r.start)}</div>}
               </div>
-              <span className={`rounded-md border-l-4 px-2 py-0.5 text-xs font-medium ${kindColor[r.kind]}`}>{kindLabel[r.kind]}</span>
+              <span className={`rounded-full border-l-[3px] px-2.5 py-0.5 text-[11.5px] font-medium ${kindColor[r.kind]}`}>{kindLabel[r.kind]}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">
-                  {a?.reg} <span className="font-normal text-mute">· {a?.type}</span>
+                  <span className="font-data">{a?.reg}</span> <span className="font-normal text-mute">· {a?.type}</span>
                 </div>
                 <div className="truncate text-xs text-mute">
                   {r.kind === "SPERRE" ? r.purpose : <>{fullName(person(r.pilotId))}{r.instructorId && ` · FI ${person(r.instructorId)?.code}`}</>}

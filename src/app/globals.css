@@ -1,16 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #0b3a66;
-  --color-navy-600: #0e4a82;
-  --color-navy-900: #071e36;
-  --color-ink: #0f1b2d;
+  /* Aviation ClearDeck – Marke */
+  --color-night: #070b1a;      /* Seitenleiste, Login */
+  --color-navy: #0b2545;       /* Texte, dunkle Flächen */
+  --color-navy-600: #143a66;
+  --color-navy-900: #070b1a;
+  --color-sky: #38bdf8;        /* Hauptfarbe */
+  --color-sky-600: #0ea5e9;
+  --color-accent: #f0247a;     /* Pink – Aktionen */
+  --color-accent-600: #d81b6a;
+  --color-on-accent: #ffffff;
+  --color-ink: #0b1626;
   --color-mute: #5b6b80;
-  --color-line: #e4e9f0;
-  --color-paper: #f5f7fa;
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-line: #e6ebf2;
+  --color-paper: #f3f6fb;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: "Unbounded Variable", var(--font-geist-sans), sans-serif;
+
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-pop: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 }
 
-body { @apply bg-paper text-ink antialiased; }
+body { @apply bg-paper text-ink antialiased; font-feature-settings: "ss01", "cv11"; }
+
+/* Horizont-Verlauf: Himmelblau → Pink */
+.bg-horizon { background-image: linear-gradient(100deg, var(--color-sky) 0%, #8b7cf6 52%, var(--color-accent) 100%); }
+.text-horizon { background-image: linear-gradient(100deg, var(--color-sky) 0%, #8b7cf6 45%, var(--color-accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bg-cta { background-image: linear-gradient(135deg, #ff4f9a 0%, var(--color-accent) 55%, #c4167a 100%); }
+.glow-cta { box-shadow: 0 8px 24px -8px rgb(240 36 122 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.ring-horizon { position: relative; }
+.ring-horizon::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(100deg, var(--color-sky), var(--color-accent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+
+/* Zeiten, Zählerstände, Kennzeichen: Instrumenten-Optik */
+.tabular-nums, .font-data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+h1, .font-display { font-family: var(--font-display); }
+
 .bg-white\/12 { background-color: rgb(255 255 255 / 0.12); }
 .bg-white\/6 { background-color: rgb(255 255 255 / 0.06); }
+
+:focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.bg-cta:disabled { background-image: none; background-color: #e2e8f0; color: #94a3b8; box-shadow: none; }

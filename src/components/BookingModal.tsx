@@ -79,7 +79,7 @@ export function BookingModal({ open, onClose, preset }: { open: boolean; onClose
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Abbrechen</Button>
-          <Button onClick={save} disabled={blocked}>{requested ? "Anfragen" : "Buchen"}</Button>
+          <Button variant="accent" onClick={save} disabled={blocked}>{requested ? "Anfragen" : "Buchen"}</Button>
         </>
       }
     >
@@ -87,8 +87,8 @@ export function BookingModal({ open, onClose, preset }: { open: boolean; onClose
         <div className="space-y-4">
           {role === "ADMIN" && (
             <div className="inline-flex rounded-lg border border-line p-0.5 text-sm">
-              <button onClick={() => setKind("FLUGSTUNDE")} className={`rounded-md px-3 py-1.5 ${kind !== "SPERRE" ? "bg-navy text-white" : "text-mute"}`}>Buchung</button>
-              <button onClick={() => setKind("SPERRE")} className={`rounded-md px-3 py-1.5 ${kind === "SPERRE" ? "bg-navy text-white" : "text-mute"}`}>Flugzeug-Sperre</button>
+              <button onClick={() => setKind("FLUGSTUNDE")} className={`rounded-md px-3 py-1.5 ${kind !== "SPERRE" ? "bg-night text-white shadow-sm" : "text-mute"}`}>Buchung</button>
+              <button onClick={() => setKind("SPERRE")} className={`rounded-md px-3 py-1.5 ${kind === "SPERRE" ? "bg-night text-white shadow-sm" : "text-mute"}`}>Flugzeug-Sperre</button>
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
