@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0b3a66;
+  --color-navy-600: #0e4a82;
+  --color-navy-900: #071e36;
+  --color-ink: #0f1b2d;
+  --color-mute: #5b6b80;
+  --color-line: #e4e9f0;
+  --color-paper: #f5f7fa;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body { @apply bg-paper text-ink antialiased; }
+.bg-white\/12 { background-color: rgb(255 255 255 / 0.12); }
+.bg-white\/6 { background-color: rgb(255 255 255 / 0.06); }
