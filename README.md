@@ -1,10 +1,10 @@
 # Aviation ClearDeck – klickbarer Dummy
 
-Klickbarer Prototyp der Flugschulverwaltung Aviation ClearDeck. Alle Daten sind Beispieldaten im Browser,
-nichts wird gespeichert (Neuladen setzt alles zurück). Backend (Supabase) folgt später.
+Klickbarer Prototyp der Flugschulverwaltung Aviation ClearDeck. Alle Daten sind Beispieldaten im Browser. Backend (Supabase) folgt später.
 
 ## Ausprobieren
-- Auf der Anmeldeseite eine Rolle anklicken (Flugschulleitung, Fluglehrer, Flugschüler, Charterpilot).
+- `/` ist der öffentliche Rundflug-Marktplatz (ohne Login): suchen, filtern, Karte, Termin anfragen, Gutschein kaufen oder einlösen (`/gutschein-einloesen`), Buchungsstatus unter `/buchung/<Code>`.
+- Die Flugschul-App liegt unter `/app`. Auf der Anmeldeseite eine Rolle anklicken (Flugschulleitung, Fluglehrer, Flugschüler, Charterpilot).
 - Unten links in der Seitenleiste lässt sich die Rolle jederzeit wechseln.
 
 ## Enthalten
@@ -12,6 +12,18 @@ nichts wird gespeichert (Neuladen setzt alles zurück). Backend (Supabase) folgt
 Buchungsregeln, Alleinflugfreigabe, Puffer, Tageslicht) · Stornieren mit Grund · Anfragen bestätigen ·
 Flüge eintragen mit Zählerstand · Flugbuch · Flugzeuge mit Wartungsampel · Technische Mängel ·
 Ausbildung & Freigaben · Personen mit 3LC · Dokumente · Änderungsprotokoll · Buchungsregeln.
+
+**Rundflüge:** Marktplatz über alle Flugschulen + Seite je Flugschule (`/flugschule/<slug>`) · freie Slots aus dem
+Tagesplan oder Wunschzeitfenster · Passagiere mit Gewichtsprüfung · Gast-Checkout · Zahlung wird reserviert und erst bei
+Bestätigung abgebucht (Frist 7 Tage) · Gutscheine · Bereich „Rundflüge“ für die Flugschulleitung (bestätigen mit Flugzeug
+und Pilot, Alternativtermin, ablehnen, wetterbedingt verschieben, Angebote, Gutscheine, Auszahlungen abzüglich Provision) ·
+bestätigte Rundflüge erscheinen im Tagesplan. Buchungen und Angebote übersteht im Dummy einen Reload (localStorage);
+„Demo-Daten zurücksetzen“ im Footer.
+
+## Nächster Schritt: Stripe Connect
+Flugschule = Connected Account · Termin: PaymentIntent mit `capture_method=manual` (reservieren), Capture bei Bestätigung,
+Cancel bei Ablehnung · `application_fee_amount` = Provision · Gutschein: sofortige Zahlung · Wunschfenster weiter als 7 Tage
+in der Zukunft: Zahlung ggf. erst per Link nach Bestätigung, weil die Kartenreservierung sonst verfällt.
 
 ## Lokal starten
 ```

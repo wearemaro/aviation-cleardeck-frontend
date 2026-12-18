@@ -27,7 +27,7 @@ export default function AircraftDetail({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <Link href="/flugzeuge" className="mb-3 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"><ArrowLeft size={14} /> Flugzeuge</Link>
+      <Link href="/app/flugzeuge" className="mb-3 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"><ArrowLeft size={14} /> Flugzeuge</Link>
       <PageHeader
         title={`${a.reg} · ${a.type}`}
         sub={b.ok ? "buchbar" : `nicht buchbar – ${b.reason}`}

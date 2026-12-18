@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import * as M from "./mock";
 import type { Role } from "./mock";
 import { fmtTime } from "./logic";
+import { AUTH_DAYS, blockMinutes, eur, newCode, priceSplit } from "./rundflug";
 
 type State = {
   aircraft: M.Aircraft[];
@@ -17,6 +18,18 @@ type State = {
   audit: M.AuditEntry[];
   rules: M.BookingRules;
   persons: M.Person[];
+  offers: M.RundflugOffer[];
+  rundflugBookings: M.RundflugBooking[];
+  vouchers: M.Voucher[];
+};
+
+export type RundflugRequest = {
+  offerId: string;
+  customer: M.RundflugBooking["customer"];
+  passengers: M.Passenger[];
+  wish: M.RundflugWish;
+  note?: string;
+  voucherCode?: string;
 };
 
 type Ctx = State & {
@@ -41,6 +54,19 @@ type Ctx = State & {
   addLesson: (l: Omit<M.Lesson, "id">) => void;
   setRules: (r: M.BookingRules) => void;
   addPerson: (p: Omit<M.Person, "id">) => void;
+  // Rundflüge – öffentlich (Kunde)
+  requestRundflug: (r: RundflugRequest) => string;
+  buyVoucher: (v: { offerId: string; buyer: M.Voucher["buyer"]; recipientName: string; message: string }) => string;
+  acceptProposal: (bookingId: string) => void;
+  declineProposal: (bookingId: string) => void;
+  // Rundflüge – Flugschule
+  confirmRundflug: (bookingId: string, p: M.Proposal) => void;
+  proposeAlternative: (bookingId: string, p: M.Proposal) => void;
+  rejectRundflug: (bookingId: string, reason: string) => void;
+  postponeWeather: (bookingId: string, p: M.Proposal) => void;
+  saveOffer: (o: M.RundflugOffer) => void;
+  toggleOffer: (id: string) => void;
+  resetDemo: () => void;
   toast: string | null;
   notify: (t: string) => void;
 };
@@ -59,10 +85,21 @@ const initial: State = {
   audit: M.auditLog,
   rules: M.ruleTemplates["Typische Flugschule"],
   persons: M.persons,
+  offers: M.offers,
+  rundflugBookings: M.rundflugBookings,
+  vouchers: M.vouchers,
 };
 
+// Dieser Teil übersteht im Dummy einen Reload, damit der Weg Marktplatz → Login → Bestätigen → Statusseite durchspielbar ist.
+const PERSIST_KEY = "cd-demo-v1";
+const persistKeys = ["offers", "rundflugBookings", "vouchers", "reservations", "audit"] as const;
+
+const nowIso = () => M.toLocalIso(new Date());
+const addMin = (iso: string, min: number) => M.toLocalIso(new Date(new Date(iso).getTime() + min * 60000));
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + fmtTime(iso);
+
 let idc = 1000;
-const nid = (p: string) => `${p}${++idc}`;
+const nid = (p: string) => `${p}${Date.now().toString(36)}${++idc}`;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [s, setS] = useState<State>(initial);
@@ -75,9 +112,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       const r = localStorage.getItem("fo-role") as Role | null;
       if (r) setRole(r);
+      const saved = localStorage.getItem(PERSIST_KEY);
+      if (saved) setS((p) => ({ ...p, ...JSON.parse(saved) }));
     } catch {}
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(PERSIST_KEY, JSON.stringify(Object.fromEntries(persistKeys.map((k) => [k, s[k]]))));
+    } catch {}
+  }, [ready, s]);
 
   const me = role ? s.persons.find((p) => p.id === M.demoUsers[role].personId) : undefined;
   const whoLabel = role === "ADMIN" ? "Büro (admin@flugschule.test)" : me ? `${me.firstName} ${me.lastName} (${me.code})` : "–";
@@ -150,6 +196,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ...p,
         flights: [{ ...f, id: nid("f"), createdAt: M.toLocalIso(new Date()) }, ...p.flights],
         reservations: p.reservations.map((r) => (r.id === f.reservationId ? { ...r, status: "DURCHGEFUEHRT" } : r)),
+        rundflugBookings: p.rundflugBookings.map((b) => (b.confirmed?.reservationId === f.reservationId ? { ...b, status: "DURCHGEFUEHRT", history: [...b.history, { at: nowIso(), text: "Flug durchgeführt" }] } : b)),
         aircraft: p.aircraft.map((a) => (a.id === f.aircraftId && f.counterAfter > 0 ? { ...a, counter: f.counterAfter } : a)),
         audit: [log(`Flug ${reg(f.aircraftId)}`, "angelegt", undefined, `${f.from}→${f.to} · ${f.landings} Ldg. · Zähler ${f.counterBefore}→${f.counterAfter}${f.warning ? ` · Warnung: ${f.warning}` : ""}`), ...p.audit],
       }));
@@ -221,6 +268,148 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     addPerson: (pp) => {
       setS((p) => ({ ...p, persons: [...p.persons, { ...pp, id: nid("p") }], audit: [log(`Person ${pp.code}`, "angelegt", undefined, `${pp.firstName} ${pp.lastName}`), ...p.audit] }));
       notify(`Person ${pp.code} angelegt`);
+    },
+
+    // ---------- Rundflüge: Kunde ----------
+    requestRundflug: (req) => {
+      const code = newCode("RF");
+      const offer = s.offers.find((o) => o.id === req.offerId)!;
+      const org = M.organizations.find((o) => o.id === offer.orgId)!;
+      const { fee } = priceSplit(offer.price, org.commissionPct);
+      const at = nowIso();
+      const viaVoucher = !!req.voucherCode;
+      const b: M.RundflugBooking = {
+        id: nid("rb"), code, offerId: offer.id, orgId: offer.orgId, source: viaVoucher ? "GUTSCHEIN" : "TERMIN", voucherCode: req.voucherCode,
+        customer: req.customer, passengers: req.passengers, wish: req.wish, note: req.note, status: "ANGEFRAGT",
+        payment: { state: viaVoucher ? "ABGEBUCHT" : "RESERVIERT", amount: offer.price, platformFee: fee, authorizedAt: at, expiresAt: addMin(at, AUTH_DAYS * 24 * 60), viaVoucher },
+        createdAt: at,
+        history: [{ at, text: viaVoucher ? `Gutschein ${req.voucherCode} eingelöst, Wunschtermin angefragt` : `Anfrage gesendet, ${eur(offer.price)} auf der Karte reserviert` }],
+      };
+      setS((p) => ({
+        ...p,
+        rundflugBookings: [b, ...p.rundflugBookings],
+        vouchers: viaVoucher ? p.vouchers.map((v) => (v.code === req.voucherCode ? { ...v, redeemedBookingId: b.id } : v)) : p.vouchers,
+        audit: [{ id: nid("al"), at, who: `Kunde (${req.customer.name})`, entity: `Rundflug ${code}`, action: "angefragt", after: `${offer.title} · ${req.passengers.length} Pax` }, ...p.audit],
+      }));
+      return code;
+    },
+    buyVoucher: (v) => {
+      const code = newCode("GS");
+      const offer = s.offers.find((o) => o.id === v.offerId)!;
+      const org = M.organizations.find((o) => o.id === offer.orgId)!;
+      const at = nowIso();
+      const until = new Date();
+      until.setFullYear(until.getFullYear() + offer.voucherYears);
+      setS((p) => ({
+        ...p,
+        vouchers: [{ code, offerId: offer.id, orgId: offer.orgId, buyer: v.buyer, recipientName: v.recipientName, message: v.message, amount: offer.price, platformFee: priceSplit(offer.price, org.commissionPct).fee, paidAt: at, validUntil: M.toLocalIso(until).slice(0, 10) }, ...p.vouchers],
+        audit: [{ id: nid("al"), at, who: `Kunde (${v.buyer.name})`, entity: `Gutschein ${code}`, action: "gekauft", after: `${offer.title} · ${eur(offer.price)}` }, ...p.audit],
+      }));
+      return code;
+    },
+    acceptProposal: (id) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const offer = p.offers.find((o) => o.id === b.offerId)!;
+        const prop = b.proposal!;
+        const resId = nid("r");
+        const at = nowIso();
+        const charge = b.payment.state === "RESERVIERT";
+        return {
+          ...p,
+          reservations: [...p.reservations, { id: resId, aircraftId: prop.aircraftId, pilotId: prop.pilotId, start: prop.start, end: addMin(prop.start, blockMinutes(offer)), kind: "RUNDFLUG", status: "BESTAETIGT", rundflugId: b.id, purpose: `${offer.title} · ${b.passengers.length} Pax` }],
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "BESTAETIGT", confirmed: { ...prop, reservationId: resId }, proposal: undefined, payment: { ...x.payment, state: "ABGEBUCHT" }, history: [...x.history, { at, text: `Neuen Termin ${shortDate(prop.start)} angenommen${charge ? `, ${eur(x.payment.amount)} abgebucht` : ""}` }] } : x)),
+          audit: [{ id: nid("al"), at, who: `Kunde (${b.customer.name})`, entity: `Rundflug ${b.code}`, action: "Termin angenommen", after: shortDate(prop.start) }, ...p.audit],
+        };
+      });
+      notify("Termin angenommen – bis bald am Flugplatz!");
+    },
+    declineProposal: (id) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const at = nowIso();
+        const state: M.PaymentState = b.payment.viaVoucher ? "ABGEBUCHT" : b.payment.state === "RESERVIERT" ? "FREIGEGEBEN" : "ERSTATTET";
+        return {
+          ...p,
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "STORNIERT", proposal: undefined, payment: { ...x.payment, state }, history: [...x.history, { at, text: b.payment.viaVoucher ? "Termin abgelehnt – der Gutschein ist wieder gültig" : state === "FREIGEGEBEN" ? "Termin abgelehnt, Reservierung auf der Karte freigegeben" : `Termin abgelehnt, ${eur(x.payment.amount)} erstattet` }] } : x)),
+          vouchers: b.voucherCode ? p.vouchers.map((v) => (v.code === b.voucherCode ? { ...v, redeemedBookingId: undefined } : v)) : p.vouchers,
+          audit: [{ id: nid("al"), at, who: `Kunde (${b.customer.name})`, entity: `Rundflug ${b.code}`, action: "storniert", after: "Vorschlag abgelehnt" }, ...p.audit],
+        };
+      });
+      notify("Buchung storniert");
+    },
+
+    // ---------- Rundflüge: Flugschule ----------
+    confirmRundflug: (id, prop) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const offer = p.offers.find((o) => o.id === b.offerId)!;
+        const resId = nid("r");
+        const at = nowIso();
+        const charge = b.payment.state === "RESERVIERT";
+        return {
+          ...p,
+          reservations: [...p.reservations, { id: resId, aircraftId: prop.aircraftId, pilotId: prop.pilotId, start: prop.start, end: addMin(prop.start, blockMinutes(offer)), kind: "RUNDFLUG", status: "BESTAETIGT", rundflugId: b.id, purpose: `${offer.title} · ${b.passengers.length} Pax` }],
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "BESTAETIGT", confirmed: { ...prop, reservationId: resId }, proposal: undefined, payment: { ...x.payment, state: "ABGEBUCHT" }, history: [...x.history, { at, text: `Von der Flugschule bestätigt für ${shortDate(prop.start)}${charge ? `, ${eur(x.payment.amount)} abgebucht` : ""}` }] } : x)),
+          audit: [log(`Rundflug ${b.code}`, "bestätigt", "angefragt", `${shortDate(prop.start)} · ${reg(prop.aircraftId)} · ${s.persons.find((x) => x.id === prop.pilotId)?.code}${charge ? ` · ${eur(b.payment.amount)} abgebucht` : ""}`), ...p.audit],
+        };
+      });
+      notify("Rundflug bestätigt – steht jetzt im Tagesplan");
+    },
+    proposeAlternative: (id, prop) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const at = nowIso();
+        return {
+          ...p,
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "ALTERNATIVE", proposal: prop, history: [...x.history, { at, text: `Flugschule schlägt ${shortDate(prop.start)} vor` }] } : x)),
+          audit: [log(`Rundflug ${b.code}`, "Alternative vorgeschlagen", undefined, shortDate(prop.start)), ...p.audit],
+        };
+      });
+      notify("Alternativtermin an den Kunden geschickt");
+    },
+    rejectRundflug: (id, reason) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const at = nowIso();
+        const state: M.PaymentState = b.payment.viaVoucher ? "ABGEBUCHT" : b.payment.state === "RESERVIERT" ? "FREIGEGEBEN" : "ERSTATTET";
+        return {
+          ...p,
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "ABGELEHNT", rejectReason: reason, proposal: undefined, payment: { ...x.payment, state }, history: [...x.history, { at, text: `Abgelehnt: ${reason}. ${b.payment.viaVoucher ? "Der Gutschein bleibt gültig." : state === "FREIGEGEBEN" ? "Reservierung auf der Karte freigegeben." : `${eur(x.payment.amount)} erstattet.`}` }] } : x)),
+          vouchers: b.voucherCode ? p.vouchers.map((v) => (v.code === b.voucherCode ? { ...v, redeemedBookingId: undefined } : v)) : p.vouchers,
+          audit: [log(`Rundflug ${b.code}`, "abgelehnt", b.status.toLowerCase(), reason), ...p.audit],
+        };
+      });
+      notify("Anfrage abgelehnt – Zahlung freigegeben");
+    },
+    postponeWeather: (id, prop) => {
+      setS((p) => {
+        const b = p.rundflugBookings.find((x) => x.id === id)!;
+        const at = nowIso();
+        return {
+          ...p,
+          reservations: p.reservations.map((r) => (r.id === b.confirmed?.reservationId ? { ...r, status: "STORNIERT", cancelReason: "Wetter" } : r)),
+          rundflugBookings: p.rundflugBookings.map((x) => (x.id === id ? { ...x, status: "VERSCHOBEN", confirmed: undefined, proposal: prop, history: [...x.history, { at, text: `Wetterbedingt abgesagt, neuer Vorschlag ${shortDate(prop.start)}` }] } : x)),
+          audit: [log(`Rundflug ${b.code}`, "wetterbedingt verschoben", b.confirmed ? shortDate(b.confirmed.start) : undefined, shortDate(prop.start)), ...p.audit],
+        };
+      });
+      notify("Verschoben – Kunde bekommt den neuen Terminvorschlag");
+    },
+    saveOffer: (o) => {
+      setS((p) => {
+        const exists = p.offers.some((x) => x.id === o.id);
+        return { ...p, offers: exists ? p.offers.map((x) => (x.id === o.id ? o : x)) : [...p.offers, o], audit: [log(`Rundflug-Angebot`, exists ? "geändert" : "angelegt", undefined, `${o.title} · ${eur(o.price)}`), ...p.audit] };
+      });
+      notify("Angebot gespeichert");
+    },
+    toggleOffer: (id) => {
+      setS((p) => ({ ...p, offers: p.offers.map((o) => (o.id === id ? { ...o, active: !o.active } : o)) }));
+      notify("Sichtbarkeit geändert");
+    },
+    resetDemo: () => {
+      try { localStorage.removeItem(PERSIST_KEY); } catch {}
+      setS(initial);
+      notify("Demo-Daten zurückgesetzt");
     },
   };
 

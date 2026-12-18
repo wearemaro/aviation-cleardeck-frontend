@@ -20,7 +20,7 @@ export default function AircraftPage() {
             const open = defects.filter((d) => d.aircraftId === a.id && !d.resolved).length;
             return (
               <tr key={a.id} className="hover:bg-slate-50/60">
-                <Td><Link href={`/flugzeuge/${a.id}`} className="font-medium text-navy hover:underline">{a.reg}</Link></Td>
+                <Td><Link href={`/app/flugzeuge/${a.id}`} className="font-medium text-navy hover:underline">{a.reg}</Link></Td>
                 <Td className="text-mute">{a.type}</Td>
                 {full ? (
                   <>

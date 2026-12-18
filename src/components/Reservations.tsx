@@ -8,11 +8,12 @@ import { cancelReasons, type Reservation } from "@/lib/mock";
 import { Avatar, Badge, Button, Chips, Field, IconButton, Modal, inputCls } from "./ui";
 import { FlightModal } from "./FlightModal";
 
-export const kindLabel = { FLUGSTUNDE: "Flugstunde", ALLEINFLUG: "Alleinflug", CHARTER: "Charter", SPERRE: "Sperre" } as const;
+export const kindLabel = { FLUGSTUNDE: "Flugstunde", ALLEINFLUG: "Alleinflug", CHARTER: "Charter", SPERRE: "Sperre", RUNDFLUG: "Rundflug" } as const;
 export const kindColor = {
   FLUGSTUNDE: "bg-sky/15 border-sky text-sky-900",
   ALLEINFLUG: "bg-[#8b7cf6]/15 border-[#8b7cf6] text-[#3b2f8f]",
   CHARTER: "bg-teal-400/15 border-teal-500 text-teal-900",
+  RUNDFLUG: "bg-accent/12 border-accent text-[#8a0f45]",
   SPERRE: "bg-slate-200 border-slate-500 text-slate-700 bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.05)_6px,rgba(0,0,0,0.05)_12px)]",
 } as const;
 
@@ -48,7 +49,8 @@ export function ReservationList({ items, compact }: { items: Reservation[]; comp
           const mine = isMine(r, me?.id);
           const canCancel = r.status !== "STORNIERT" && r.status !== "DURCHGEFUEHRT" && (role === "ADMIN" || (role === "INSTRUCTOR" && !past) || (mine && !past));
           const canFlight = r.kind !== "SPERRE" && r.status !== "STORNIERT" && past &&
-            (role === "ADMIN" || (role === "INSTRUCTOR" && (r.instructorId === me?.id || (r.kind === "CHARTER" && r.pilotId === me?.id))) || (role === "STUDENT" && r.kind === "ALLEINFLUG" && mine) || (role === "CHARTER" && mine));
+            (role === "ADMIN" || (role === "INSTRUCTOR" && (r.instructorId === me?.id || ((r.kind === "CHARTER" || r.kind === "RUNDFLUG") && r.pilotId === me?.id))) || (role === "STUDENT" && r.kind === "ALLEINFLUG" && mine) || (role === "CHARTER" && mine));
+          const rf = r.kind === "RUNDFLUG";
           const nFlights = flights.filter((f) => f.reservationId === r.id).length;
           return (
             <li key={r.id} className="flex items-center gap-4 px-5 py-3 transition hover:bg-paper/60">
@@ -61,6 +63,7 @@ export function ReservationList({ items, compact }: { items: Reservation[]; comp
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">
                   {r.kind === "SPERRE" ? r.purpose : fullName(person(r.pilotId))}
+                  {rf && <span className="font-normal text-mute"> · {r.purpose}</span>}
                   {r.instructorId && <span className="font-normal text-mute"> · FI {person(r.instructorId)?.code}</span>}
                 </div>
                 <div className="truncate text-xs text-mute">

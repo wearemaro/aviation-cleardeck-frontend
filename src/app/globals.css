@@ -48,3 +48,11 @@ h1, .font-display { font-family: var(--font-display); }
 :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .bg-cta:disabled { background-image: none; background-color: #e2e8f0; color: #94a3b8; box-shadow: none; }
+
+/* Öffentliche Seiten */
+.leaflet-container { font-family: var(--font-sans); background: #dfe9f3; }
+.cd-pin { background: none; border: 0; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

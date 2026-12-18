@@ -17,9 +17,9 @@ export function FlightModal({ open, onClose, reservationId }: { open: boolean; o
       .filter((r) => r.kind !== "SPERRE" && r.status !== "STORNIERT" && new Date(r.start).getTime() < now + 12 * 3600000)
       .filter((r) => {
         if (role === "ADMIN") return true;
-        if (role === "INSTRUCTOR") return r.instructorId === me?.id || (r.kind === "CHARTER" && r.pilotId === me?.id);
+        if (role === "INSTRUCTOR") return r.instructorId === me?.id || ((r.kind === "CHARTER" || r.kind === "RUNDFLUG") && r.pilotId === me?.id);
         if (role === "STUDENT") return r.kind === "ALLEINFLUG" && r.pilotId === me?.id;
-        if (role === "CHARTER") return r.kind === "CHARTER" && r.pilotId === me?.id;
+        if (role === "CHARTER") return (r.kind === "CHARTER" || r.kind === "RUNDFLUG") && r.pilotId === me?.id;
         return false;
       })
       .sort((a, b) => b.start.localeCompare(a.start));

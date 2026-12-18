@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Ban, CalendarCheck, CalendarPlus, Check, FileClock, Inbox, PenLine, Plane, ShieldCheck, ShieldX } from "lucide-react";
+import { ArrowRight, Ban, CalendarCheck, Ticket, CalendarPlus, Check, FileClock, Inbox, PenLine, Plane, ShieldCheck, ShieldX } from "lucide-react";
 import { useStore, usePerson } from "@/lib/store";
 import { aircraftLight, bookability, can, daysUntil, fmtDateShort, fmtTime, fullName, isoNowDay, validRelease } from "@/lib/logic";
 import { exercises, toLocalIso, type Reservation } from "@/lib/mock";
@@ -71,7 +71,7 @@ function FleetList({ showPrice, onlyReal }: { showPrice?: boolean; onlyReal?: bo
         const light = aircraftLight(a, maintenance);
         return (
           <li key={a.id}>
-            <Link href={`/flugzeuge/${a.id}`} title={b.reason} className="flex items-center gap-3 px-5 py-3 transition hover:bg-paper/60">
+            <Link href={`/app/flugzeuge/${a.id}`} title={b.reason} className="flex items-center gap-3 px-5 py-3 transition hover:bg-paper/60">
               <span className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl", b.ok ? "bg-sky/10 text-sky-600" : "bg-red-50 text-red-500")}><Plane size={17} /></span>
               <div className="min-w-0 flex-1">
                 <div className="font-data text-sm font-medium">{a.reg}</div>
@@ -143,7 +143,8 @@ function ProgressRing({ pct }: { pct: number }) {
 
 export default function Home() {
   const st = useStore();
-  const { role, me, reservations, aircraft, maintenance, defects, documents, soloReleases, lessons, persons } = st;
+  const { role, me, reservations, aircraft, maintenance, defects, documents, soloReleases, lessons, persons, rundflugBookings, orgId } = st;
+  const rfOpen = rundflugBookings.filter((b) => b.orgId === orgId && b.status === "ANGEFRAGT");
   const [book, setBook] = useState<{ aircraftId?: string; date?: string; hour?: number } | null>(null);
   const [fl, setFl] = useState(false);
   const today = new Date();
@@ -166,7 +167,7 @@ export default function Home() {
   );
 
   const myBookings = (title: string) => (
-    <Card title={<>{title} <Count n={mine.length} /></>} flush action={<CardLink href="/reservierungen">Alle</CardLink>}>
+    <Card title={<>{title} <Count n={mine.length} /></>} flush action={<CardLink href="/app/reservierungen">Alle</CardLink>}>
       {mine.length ? <ReservationList items={mine.slice(0, 8)} /> : <EmptyState icon={<CalendarCheck size={18} />} text="Keine anstehenden Buchungen." />}
     </Card>
   );
@@ -177,21 +178,22 @@ export default function Home() {
 
       {role === "ADMIN" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat href="/reservierungen" icon={<CalendarCheck size={16} />} label="Buchungen heute" value={todays.length} sub={`${todays.filter((r) => r.kind === "FLUGSTUNDE").length} Flugstunden`} />
-            <Stat href="/reservierungen" icon={<Inbox size={16} />} label="Offene Anfragen" value={requests.length} tone={requests.length ? "amber" : undefined} sub="warten auf Bestätigung" />
-            <Stat href="/flugzeuge" icon={<Plane size={16} />} label="Nicht buchbar" value={`${notBookable.length}/${aircraft.length}`} tone={notBookable.length ? "red" : undefined} sub="Flugzeuge" />
-            <Stat href="/dokumente" icon={<FileClock size={16} />} label="Dokumente" value={expiring.length} tone={expiring.length ? "amber" : undefined} sub="laufen in ≤ 30 Tagen ab" />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+            <Stat href="/app/reservierungen" icon={<CalendarCheck size={16} />} label="Buchungen heute" value={todays.length} sub={`${todays.filter((r) => r.kind === "FLUGSTUNDE").length} Flugstunden`} />
+            <Stat href="/app/reservierungen" icon={<Inbox size={16} />} label="Offene Anfragen" value={requests.length} tone={requests.length ? "amber" : undefined} sub="warten auf Bestätigung" />
+            <Stat href="/app/rundfluege" icon={<Ticket size={16} />} label="Rundflug-Anfragen" value={rfOpen.length} tone={rfOpen.length ? "amber" : undefined} sub="aus dem Marktplatz" />
+            <Stat href="/app/flugzeuge" icon={<Plane size={16} />} label="Nicht buchbar" value={`${notBookable.length}/${aircraft.length}`} tone={notBookable.length ? "red" : undefined} sub="Flugzeuge" />
+            <Stat href="/app/dokumente" icon={<FileClock size={16} />} label="Dokumente" value={expiring.length} tone={expiring.length ? "amber" : undefined} sub="laufen in ≤ 30 Tagen ab" />
           </div>
 
-          <Card title="Heute im Überblick" flush action={<CardLink href="/reservierungen">Tagesplan</CardLink>}>
+          <Card title="Heute im Überblick" flush action={<CardLink href="/app/reservierungen">Tagesplan</CardLink>}>
             <DayTimeline day={day0} compact onSlot={(aircraftId, hour) => setBook({ aircraftId, date: toLocalIso(day0).slice(0, 10), hour })} />
           </Card>
 
           <div className="grid gap-6 lg:grid-cols-3">
             <Card title={<>Anfragen <Count n={requests.length} /></>} flush><RequestList items={requests} /></Card>
-            <Card title="Flotte" flush action={<CardLink href="/flugzeuge">Alle</CardLink>}><FleetList /></Card>
-            <Card title={<>Ablaufende Dokumente <Count n={expiring.length} /></>} flush action={<CardLink href="/dokumente">Alle</CardLink>}><ExpiringDocs /></Card>
+            <Card title="Flotte" flush action={<CardLink href="/app/flugzeuge">Alle</CardLink>}><FleetList /></Card>
+            <Card title={<>Ablaufende Dokumente <Count n={expiring.length} /></>} flush action={<CardLink href="/app/dokumente">Alle</CardLink>}><ExpiringDocs /></Card>
           </div>
         </div>
       )}
@@ -201,7 +203,7 @@ export default function Home() {
           <div className="lg:col-span-2">{myBookings("Meine Termine")}</div>
           <div className="space-y-6">
             <Card title={<>Anfragen <Count n={requests.length} /></>} flush><RequestList items={requests} /></Card>
-            <Card title="Alleinflugfreigaben" flush action={<CardLink href="/ausbildung">Verwalten</CardLink>}>
+            <Card title="Alleinflugfreigaben" flush action={<CardLink href="/app/ausbildung">Verwalten</CardLink>}>
               <ul className="divide-y divide-line">
                 {persons.filter((p) => p.member === "STUDENT").map((p) => {
                   const rel = validRelease(p.id, soloReleases, todayStr);
@@ -227,7 +229,7 @@ export default function Home() {
         <div className="grid items-start gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">{myBookings("Meine nächsten Buchungen")}</div>
           <div className="space-y-6">
-            <Card title="Ausbildungsstand" action={<CardLink href="/ausbildung">Details</CardLink>}>
+            <Card title="Ausbildungsstand" action={<CardLink href="/app/ausbildung">Details</CardLink>}>
               {(() => {
                 const done = new Set(lessons.filter((l) => l.studentId === me.id).map((l) => l.exerciseId));
                 const pct = Math.round((done.size / exercises.length) * 100);

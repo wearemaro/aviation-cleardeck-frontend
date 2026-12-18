@@ -20,6 +20,7 @@ export const can = {
   seeAudit: (r: Role) => r === "ADMIN",
   editSettings: (r: Role) => r === "ADMIN",
   editFlightAnytime: (r: Role) => r === "ADMIN",
+  manageRundflug: (r: Role) => r === "ADMIN",
 };
 
 export const roleLabel: Record<Role, string> = {

@@ -64,19 +64,19 @@ export function DayTimeline({ day, compact, onSlot }: { day: Date; compact?: boo
                 {rs.map((r) => {
                   const s = sameDay(r.start, day) ? hourFloat(r.start) : H0;
                   const e = sameDay(r.end, day) ? hourFloat(r.end) : H1;
-                  const visible = seeAll || isMine(r, me?.id) || r.kind === "SPERRE";
+                  const visible = seeAll || isMine(r, me?.id) || r.kind === "SPERRE" || r.kind === "RUNDFLUG";
                   return (
                     <div
                       key={r.id}
                       onClick={(ev) => ev.stopPropagation()}
                       className={cx("absolute overflow-hidden rounded-lg border-l-[3px] px-2 leading-tight backdrop-blur-sm transition hover:-translate-y-px hover:shadow-md", compact ? "top-1.5 bottom-1.5 py-0.5 text-[10.5px]" : "top-2 bottom-2 py-1 text-[11px]", visible ? kindColor[r.kind] : "border-slate-400 bg-slate-200 text-slate-600", r.status === "ANGEFRAGT" && "border-dashed opacity-80")}
                       style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})` }}
-                      title={`${fmtTime(r.start)}–${fmtTime(r.end)}`}
+                      title={`${fmtTime(r.start)}–${fmtTime(r.end)}${r.kind === "RUNDFLUG" && r.purpose ? ` · ${r.purpose}` : ""}`}
                     >
                       {visible ? (
                         <>
                           <div className="truncate font-semibold">{r.kind === "SPERRE" ? r.purpose : `${person(r.pilotId)?.code}${r.instructorId ? ` + ${person(r.instructorId)?.code}` : ""}`}</div>
-                          <div className="truncate opacity-75">{kindLabel[r.kind]}{r.status === "ANGEFRAGT" ? " · angefragt" : ""}</div>
+                          <div className="truncate opacity-75">{r.kind === "RUNDFLUG" ? `Rundflug · ${r.purpose?.split("·").pop()?.trim() ?? ""}` : kindLabel[r.kind]}{r.status === "ANGEFRAGT" ? " · angefragt" : ""}</div>
                         </>
                       ) : (
                         <div className="truncate font-medium">belegt</div>
@@ -97,7 +97,7 @@ export function TimelineLegend({ day, hint }: { day: Date; hint?: string }) {
   const dl = daylightWindow(day);
   return (
     <div className="flex flex-wrap items-center gap-4 border-t border-line px-4 py-3 text-xs text-mute">
-      {(["FLUGSTUNDE", "ALLEINFLUG", "CHARTER", "SPERRE"] as const).map((k) => (
+      {(["FLUGSTUNDE", "ALLEINFLUG", "CHARTER", "RUNDFLUG", "SPERRE"] as const).map((k) => (
         <span key={k} className="inline-flex items-center gap-1.5"><span className={cx("h-3 w-5 rounded-sm border-l-4", kindColor[k])} />{kindLabel[k]}</span>
       ))}
       <span className="inline-flex items-center gap-1.5"><span className="h-3 w-5 rounded-sm bg-slate-100" />außerhalb Tageslicht ({fmtHour(dl.start)}–{fmtHour(dl.end)})</span>

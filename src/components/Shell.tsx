@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BookOpen, CalendarDays, FileText, GraduationCap, History, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Plane, Search, Settings, TriangleAlert, Users, X,
+  BookOpen, CalendarDays, Globe, Ticket, FileText, GraduationCap, History, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Plane, Search, Settings, TriangleAlert, Users, X,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { can, roleLabel } from "@/lib/logic";
@@ -14,16 +14,17 @@ import { LogoFull, LogoMark } from "./Logo";
 import { LoginSky } from "./LoginSky";
 
 const nav = [
-  { href: "/", label: "Übersicht", icon: LayoutDashboard, show: () => true },
-  { href: "/reservierungen", label: "Reservierungen", icon: CalendarDays, show: () => true },
-  { href: "/flugbuch", label: "Flugbuch", icon: BookOpen, show: () => true },
-  { href: "/flugzeuge", label: "Flugzeuge", icon: Plane, show: () => true },
-  { href: "/maengel", label: "Technische Mängel", icon: TriangleAlert, show: () => true },
-  { href: "/ausbildung", label: "Ausbildung", icon: GraduationCap, show: (r: Role) => can.seeTraining(r) },
-  { href: "/personen", label: "Personen", icon: Users, show: (r: Role) => can.seePeople(r) },
-  { href: "/dokumente", label: "Dokumente", icon: FileText, show: () => true },
-  { href: "/protokoll", label: "Änderungsprotokoll", icon: History, show: (r: Role) => can.seeAudit(r) },
-  { href: "/einstellungen", label: "Einstellungen", icon: Settings, show: () => true },
+  { href: "/app", label: "Übersicht", icon: LayoutDashboard, show: () => true },
+  { href: "/app/reservierungen", label: "Reservierungen", icon: CalendarDays, show: () => true },
+  { href: "/app/rundfluege", label: "Rundflüge", icon: Ticket, show: (r: Role) => can.manageRundflug(r) },
+  { href: "/app/flugbuch", label: "Flugbuch", icon: BookOpen, show: () => true },
+  { href: "/app/flugzeuge", label: "Flugzeuge", icon: Plane, show: () => true },
+  { href: "/app/maengel", label: "Technische Mängel", icon: TriangleAlert, show: () => true },
+  { href: "/app/ausbildung", label: "Ausbildung", icon: GraduationCap, show: (r: Role) => can.seeTraining(r) },
+  { href: "/app/personen", label: "Personen", icon: Users, show: (r: Role) => can.seePeople(r) },
+  { href: "/app/dokumente", label: "Dokumente", icon: FileText, show: () => true },
+  { href: "/app/protokoll", label: "Änderungsprotokoll", icon: History, show: (r: Role) => can.seeAudit(r) },
+  { href: "/app/einstellungen", label: "Einstellungen", icon: Settings, show: () => true },
 ];
 
 const roles = Object.keys(demoUsers) as Role[];
@@ -47,7 +48,8 @@ function Aurora({ strong }: { strong?: boolean }) {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { role, login, logout, orgId, setOrg, me, toast, notify } = useStore();
+  const { role, login, logout, orgId, setOrg, me, toast, notify, rundflugBookings } = useStore();
+  const openRf = rundflugBookings.filter((b) => b.orgId === orgId && b.status === "ANGEFRAGT").length;
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -89,7 +91,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
       <nav className="relative mt-5 flex-1 space-y-0.5 px-3">
         {items.map((n) => {
-          const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+          const active = n.href === "/app" ? path === "/app" : path.startsWith(n.href);
           const I = n.icon;
           return (
             <Link
@@ -103,7 +105,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             >
               <I size={17} strokeWidth={active ? 2.2 : 1.8} className={cx("transition-colors", active ? "text-sky" : "text-white/40 group-hover:text-white/80")} />
               {n.label}
-              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(240,36,122,0.7)]" />}
+              {n.href === "/app/rundfluege" && openRf > 0 && <span className="ml-auto rounded-full bg-accent px-1.5 font-data text-[10px] font-semibold leading-[18px] text-white">{openRf}</span>}
+              {active && !(n.href === "/app/rundfluege" && openRf > 0) && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(240,36,122,0.7)]" />}
             </Link>
           );
         })}
@@ -150,6 +153,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <kbd className="ml-auto rounded-md border border-line bg-paper px-1.5 font-data text-[10px] text-mute">⌘K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-3">
+            <Link href="/" className="hidden items-center gap-1.5 rounded-full border border-line bg-white/70 px-3 py-1 text-xs font-medium text-mute transition hover:border-sky/60 hover:text-ink md:inline-flex"><Globe size={13} /> Marktplatz ansehen</Link>
             <span className="hidden rounded-full border border-sky/30 bg-sky/10 px-2.5 py-0.5 text-xs font-medium text-sky-600 sm:inline">{roleLabel[role]}</span>
             <div className="text-right">
               <div className="text-sm font-medium text-ink">{me ? `${me.firstName} ${me.lastName}` : "Büro"}</div>
@@ -215,7 +219,8 @@ function Login({ onLogin }: { onLogin: (r: Role) => void }) {
           </div>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-4 text-center font-data text-[10px] uppercase tracking-[0.16em] text-white/30">Klickbarer Dummy · Beispieldaten · nichts wird gespeichert</div>
+      <Link href="/" className="absolute right-6 top-6 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-white/70 backdrop-blur transition hover:border-white/30 hover:text-white"><Globe size={13} /> Zum Rundflug-Marktplatz</Link>
+      <div className="absolute inset-x-0 bottom-4 text-center font-data text-[10px] uppercase tracking-[0.16em] text-white/30">Klickbarer Dummy · Beispieldaten</div>
     </div>
   );
 }
