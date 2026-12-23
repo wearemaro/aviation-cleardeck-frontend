@@ -82,28 +82,24 @@ export default function Marketplace() {
     <>
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden bg-night pb-28 pt-32 text-white sm:pt-40">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-sky opacity-25 blur-[90px]" />
-          <div className="absolute -bottom-40 right-[-6rem] h-[30rem] w-[30rem] rounded-full bg-accent opacity-25 blur-[100px]" />
-        </div>
         <LoginSky />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
           <div className="max-w-3xl animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 font-data text-[10.5px] uppercase tracking-[0.16em] text-white/60">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_2px_rgba(240,36,122,0.7)]" /> {organizations.length} Flugschulen · {active.length} Rundflüge
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs text-white/60">
+              {organizations.length} Flugschulen · {active.length} Rundflüge
             </span>
             <h1 className="mt-6 text-4xl font-medium leading-[1.08] tracking-tight sm:text-6xl">
-              Deutschland von oben. <span className="text-horizon">Direkt bei der Flugschule buchen.</span>
+              Deutschland von oben. Direkt bei der Flugschule buchen.
             </h1>
             <p className="mt-5 max-w-xl text-white/60 sm:text-lg">Rundflüge über Städte, Küsten und Berge – mit erfahrenen Piloten. Termin anfragen oder als Gutschein verschenken.</p>
           </div>
           <form
             onSubmit={(e) => { e.preventDefault(); document.getElementById("angebote")?.scrollIntoView({ behavior: "smooth" }); }}
-            className="ring-horizon mt-10 flex max-w-2xl animate-pop items-center gap-2 rounded-2xl bg-white/[0.07] p-2 backdrop-blur-xl"
+            className="ring-horizon mt-10 flex max-w-2xl animate-pop items-center gap-2 rounded-2xl bg-white/[0.07] p-2"
           >
             <Search size={18} className="ml-3 shrink-0 text-white/50" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Stadt, Flugplatz oder Sehenswürdigkeit – z. B. Hamburg, EDHE, Alpen" className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[15px] text-white outline-none placeholder:text-white/35" />
-            <button className="bg-cta glow-cta shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">Suchen</button>
+            <button className="bg-cta shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-600">Suchen</button>
           </form>
           <div className="mt-4 flex flex-wrap gap-2">
             {cities.slice(0, 6).map((c) => (
@@ -115,7 +111,7 @@ export default function Marketplace() {
 
       {/* ---------- Vertrauen ---------- */}
       <section className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-8">
-        <div className="grid gap-3 rounded-2xl border border-line/80 bg-white p-3 shadow-[0_24px_60px_-34px_rgba(11,37,69,0.45)] sm:grid-cols-3">
+        <div className="grid gap-3 rounded-2xl border border-line/80 bg-white p-3 sm:grid-cols-3">
           {[
             { i: <CreditCard size={18} />, t: "Erst zahlen, wenn's fix ist", s: "Der Betrag wird nur reserviert und erst abgebucht, wenn die Flugschule deinen Termin bestätigt." },
             { i: <CalendarClock size={18} />, t: "Wetter? Kein Problem", s: "Sagt die Flugschule wegen Wetter ab, bekommst du direkt einen neuen Terminvorschlag." },
@@ -142,7 +138,7 @@ export default function Marketplace() {
           <Segmented className="lg:hidden" size="sm" value={mobileView} onChange={setMobileView} options={[{ value: "liste", label: "Liste", icon: <List size={13} /> }, { value: "karte", label: "Karte", icon: <MapIcon size={13} /> }]} />
         </div>
 
-        <div className="sticky top-0 z-20 -mx-4 mt-5 border-b border-line/60 bg-paper/85 px-4 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
+        <div className="sticky top-0 z-20 -mx-4 mt-5 border-b border-line/60 bg-paper px-4 py-3 sm:-mx-8 sm:px-8">
           <div className="flex flex-wrap items-center gap-2">
             <Segmented size="sm" value={cat} onChange={setCat} options={(["Alle", "Motorflug", "Hubschrauber", "Segelflug", "UL"] as Cat[]).map((c) => ({ value: c, label: c === "UL" ? "Ultraleicht" : c }))} />
             <div className="w-36"><Select value={maxPrice} onChange={setMaxPrice} options={priceOpts} /></div>
@@ -201,12 +197,11 @@ export default function Marketplace() {
       {/* ---------- Gutschein + Flugschulen ---------- */}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-16 sm:px-8 lg:grid-cols-2">
         <div className="relative overflow-hidden rounded-3xl bg-night p-8 text-white">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent opacity-30 blur-[80px]" />
           <Gift size={28} className="relative text-accent" />
           <h3 className="relative mt-5 font-display text-2xl font-medium tracking-tight">Einen Rundflug verschenken</h3>
           <p className="relative mt-2 max-w-md text-white/60">Jedes Angebot gibt es auch als Gutschein. Sofort als PDF, der Beschenkte wählt den Termin später selbst.</p>
           <div className="relative mt-6 flex flex-wrap gap-2">
-            <a href="#angebote" className="bg-cta glow-cta inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold">Angebot wählen <ArrowRight size={15} /></a>
+            <a href="#angebote" className="bg-cta inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold">Angebot wählen <ArrowRight size={15} /></a>
             <Link href="/gutschein-einloesen" className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white/80 hover:border-white/30">Gutschein einlösen</Link>
           </div>
         </div>

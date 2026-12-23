@@ -69,8 +69,7 @@ export default function OfferPage() {
         </div>
 
         <aside className="lg:sticky lg:top-24">
-          <div className="overflow-hidden rounded-3xl border border-line/80 bg-white shadow-[0_24px_60px_-34px_rgba(11,37,69,0.45)]">
-            <div className="bg-horizon h-1" />
+          <div className="overflow-hidden rounded-3xl border border-line/80 bg-white">
             <div className="p-6">
               <div className="flex items-end justify-between">
                 <div>
@@ -82,7 +81,7 @@ export default function OfferPage() {
 
               {next.length > 0 && (
                 <div className="mt-5">
-                  <div className="font-data text-[10px] uppercase tracking-[0.14em] text-mute">Nächste freie Termine</div>
+                  <div className="text-xs text-mute">Nächste freie Termine</div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {next.map((s) => {
                       const d = new Date(s.start);
@@ -98,7 +97,7 @@ export default function OfferPage() {
               )}
 
               <div className="mt-5 space-y-2">
-                <Link href={`/buchen/${offer.id}`} className="bg-cta glow-cta flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition hover:brightness-110"><CalendarCheck size={16} /> Termin anfragen</Link>
+                <Link href={`/buchen/${offer.id}`} className="bg-cta flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition hover:bg-accent-600"><CalendarCheck size={16} /> Termin anfragen</Link>
                 <Link href={`/gutschein/${offer.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl border border-line py-3 text-sm font-medium text-ink transition hover:border-sky/60"><Gift size={16} /> Als Gutschein verschenken</Link>
               </div>
 

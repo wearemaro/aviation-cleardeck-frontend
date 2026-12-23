@@ -4,20 +4,23 @@ Klickbarer Prototyp der Flugschulverwaltung Aviation ClearDeck. Alle Daten sind 
 
 ## Ausprobieren
 - `/` ist der öffentliche Rundflug-Marktplatz (ohne Login): suchen, filtern, Karte, Termin anfragen, Gutschein kaufen oder einlösen (`/gutschein-einloesen`), Buchungsstatus unter `/buchung/<Code>`.
-- Die Flugschul-App liegt unter `/app`. Auf der Anmeldeseite eine Rolle anklicken (Flugschulleitung, Fluglehrer, Flugschüler, Charterpilot).
-- Unten links in der Seitenleiste lässt sich die Rolle jederzeit wechseln.
+- Die Flugschul-App liegt unter `/app`. Auf der Anmeldeseite eine Person anklicken: Birte Lange (Flugschulleitung), Anna Berg (Fluglehrerin), Sara Nolte und Paul Weber (Flugschüler) oder Frank Ohm (Charterpilot).
+- Unten links in der Seitenleiste lässt sich die Person jederzeit wechseln.
+- Weitere Einstiege: `/konto-einrichten` (erste Anmeldung), `/wanddisplay` und `/wanddisplay/rundflugbetrieb` (Anzeige im Büro).
 
 ## Enthalten
-Übersicht je Rolle · Reservierungen (Tagesplan je Flugzeug + Liste, Buchen mit Live-Prüfung der
-Buchungsregeln, Alleinflugfreigabe, Puffer, Tageslicht) · Stornieren mit Grund · Anfragen bestätigen ·
-Flüge eintragen mit Zählerstand · Flugbuch · Flugzeuge mit Wartungsampel · Technische Mängel ·
-Ausbildung & Freigaben · Personen mit 3LC · Dokumente · Änderungsprotokoll · Buchungsregeln.
+Inhaltliche Vorlage ist der Entwurf „FlightOps Entwürfe“. Die Schulseiten spielen fest am Do, 12.11.2026 um 11:20 Uhr,
+der Marktplatz rechnet mit dem echten Datum.
+
+Heute je Person · Kalender (Tag, Woche, Monat) · Neue Buchung mit Prüfung · Rund- und Schnupperflüge · Meine Daten mit
+Flugbuch · Flotte · Bordbuch · Schüler · Praxis · Debriefing · Theorie · Abrechnung · Dokumente · Mitarbeiter ·
+Protokoll · Einstellungen mit Rollen und Rechten · Wanddisplay. Der Code dazu liegt in `src/features/schule/`.
 
 **Rundflüge:** Marktplatz über alle Flugschulen + Seite je Flugschule (`/flugschule/<slug>`) · freie Slots aus dem
 Tagesplan oder Wunschzeitfenster · Passagiere mit Gewichtsprüfung · Gast-Checkout · Zahlung wird reserviert und erst bei
-Bestätigung abgebucht (Frist 7 Tage) · Gutscheine · Bereich „Rundflüge“ für die Flugschulleitung (bestätigen mit Flugzeug
+Bestätigung abgebucht (Frist 7 Tage) · Gutscheine · Reiter „ClearDeck-Marktplatz“ unter „Rundflüge“ für die Flugschulleitung (bestätigen mit Flugzeug
 und Pilot, Alternativtermin, ablehnen, wetterbedingt verschieben, Angebote, Gutscheine, Auszahlungen abzüglich Provision) ·
-bestätigte Rundflüge erscheinen im Tagesplan. Buchungen und Angebote übersteht im Dummy einen Reload (localStorage);
+bestätigte Rundflüge erscheinen in der Rundflugliste. Buchungen und Angebote übersteht im Dummy einen Reload (localStorage);
 „Demo-Daten zurücksetzen“ im Footer.
 
 ## Nächster Schritt: Stripe Connect
@@ -36,6 +39,6 @@ Repository in Vercel importieren – Framework „Next.js“ wird automatisch er
 Umgebungsvariablen nötig. Region Frankfurt (`fra1`) ist in `vercel.json` gesetzt.
 
 ## Marke
-- Basis: Navy `#0B2545` · Primär: Himmelblau `#38BDF8` · Akzent: Pink `#F0247A` · Verlauf „Horizont“ Himmelblau → Violett → Pink (Logo, aktive Elemente) · Schriften: Unbounded (Überschriften), Geist (Text), Geist Mono (Zeiten, Kennzeichen)
+- Basis: Navy `#0B2545` · Primär: Himmelblau `#38BDF8` · Akzent: Pink `#F0247A` · Verlauf „Horizont“ Himmelblau → Violett → Pink (nur im Logo) · Schriften: Unbounded (Überschriften), Geist (Text), Geist Mono (Zeiten, Kennzeichen)
 - Gelb, Rot und Grün sind für Status (Wartungsampel, gesperrt, buchbar) reserviert.
 - Logo als SVG in `public/brand/` (mark, full, wordmark), Favicon in `src/app/icon.svg`.

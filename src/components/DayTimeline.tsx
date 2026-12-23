@@ -3,7 +3,17 @@
 import { useStore, usePerson } from "@/lib/store";
 import { bookability, can, daylightWindow, fmtHour, fmtTime, hourFloat, sameDay } from "@/lib/logic";
 import { cx } from "./ui";
-import { isMine, kindColor, kindLabel } from "./Reservations";
+import type { Reservation } from "@/lib/mock";
+
+const kindLabel = { FLUGSTUNDE: "Flugstunde", ALLEINFLUG: "Alleinflug", CHARTER: "Charter", SPERRE: "Sperre", RUNDFLUG: "Rundflug" } as const;
+const kindColor = {
+  FLUGSTUNDE: "bg-sky/15 border-sky text-sky-900",
+  ALLEINFLUG: "bg-indigo-100 border-indigo-400 text-indigo-900",
+  CHARTER: "bg-teal-400/15 border-teal-500 text-teal-900",
+  RUNDFLUG: "bg-accent/12 border-accent text-[#8a0f45]",
+  SPERRE: "bg-slate-200 border-slate-500 text-slate-700",
+} as const;
+const isMine = (r: Reservation, meId?: string) => !!meId && (r.pilotId === meId || r.instructorId === meId);
 
 const H0 = 6;
 const H1 = 21;
@@ -60,7 +70,7 @@ export function DayTimeline({ day, compact, onSlot }: { day: Date; compact?: boo
                 {hours.map((h) => (
                   <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: pct(h) }} />
                 ))}
-                {isToday && nowH > H0 && nowH < H1 && <div className="absolute inset-y-0 z-10 w-[2px] bg-gradient-to-b from-sky to-accent shadow-[0_0_12px_2px_rgba(240,36,122,0.45)]" style={{ left: pct(nowH) }}><span className="absolute -left-[3px] -top-[3px] h-2 w-2 rounded-full bg-accent" /></div>}
+                {isToday && nowH > H0 && nowH < H1 && <div className="absolute inset-y-0 z-10 w-[2px] bg-accent" style={{ left: pct(nowH) }}><span className="absolute -left-[3px] -top-[3px] h-2 w-2 rounded-full bg-accent" /></div>}
                 {rs.map((r) => {
                   const s = sameDay(r.start, day) ? hourFloat(r.start) : H0;
                   const e = sameDay(r.end, day) ? hourFloat(r.end) : H1;
@@ -69,7 +79,7 @@ export function DayTimeline({ day, compact, onSlot }: { day: Date; compact?: boo
                     <div
                       key={r.id}
                       onClick={(ev) => ev.stopPropagation()}
-                      className={cx("absolute overflow-hidden rounded-lg border-l-[3px] px-2 leading-tight backdrop-blur-sm transition hover:-translate-y-px hover:shadow-md", compact ? "top-1.5 bottom-1.5 py-0.5 text-[10.5px]" : "top-2 bottom-2 py-1 text-[11px]", visible ? kindColor[r.kind] : "border-slate-400 bg-slate-200 text-slate-600", r.status === "ANGEFRAGT" && "border-dashed opacity-80")}
+                      className={cx("absolute overflow-hidden rounded-lg border-l-[3px] px-2 leading-tight transition hover:shadow-md", compact ? "top-1.5 bottom-1.5 py-0.5 text-[10.5px]" : "top-2 bottom-2 py-1 text-[11px]", visible ? kindColor[r.kind] : "border-slate-400 bg-slate-200 text-slate-600", r.status === "ANGEFRAGT" && "border-dashed opacity-80")}
                       style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})` }}
                       title={`${fmtTime(r.start)}–${fmtTime(r.end)}${r.kind === "RUNDFLUG" && r.purpose ? ` · ${r.purpose}` : ""}`}
                     >

@@ -14,14 +14,14 @@ function seed(s: string) {
   return h;
 }
 
-/** Bildfläche eines Angebots: Farbverlauf, Höhenlinien und eine gestrichelte Flugroute – statt Foto. */
+/** Bildfläche eines Angebots: Farbfläche, Höhenlinien und eine gestrichelte Flugroute – statt Foto. */
 export function OfferArt({ offer, className, big }: { offer: RundflugOffer; className?: string; big?: boolean }) {
   const h = seed(offer.id);
   const y1 = 150 + (h % 60);
   const y2 = 40 + ((h >> 4) % 70);
   const route = `M -10 ${y1} C 110 ${y1 - 90}, 190 ${y2 + 120}, 410 ${y2}`;
   return (
-    <div className={cx("relative overflow-hidden", className)} style={{ backgroundImage: `linear-gradient(135deg, ${offer.palette[0]} 0%, ${offer.palette[1]} 100%)` }}>
+    <div className={cx("relative overflow-hidden", className)} style={{ backgroundColor: `color-mix(in oklab, ${offer.palette[0]} 45%, #0b2545)` }}>
       <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
         {[0, 1, 2, 3, 4].map((i) => (
           <path key={i} d={`M -20 ${60 + i * 38 + (h % 9)} C 100 ${30 + i * 40}, 260 ${100 + i * 30}, 420 ${50 + i * 36}`} fill="none" stroke="white" strokeOpacity={0.09} strokeWidth="1" />
@@ -32,8 +32,7 @@ export function OfferArt({ offer, className, big }: { offer: RundflugOffer; clas
           <path d={PLANE} fill="white" />
         </g>
       </svg>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-ink backdrop-blur">{offer.category}</span>
+      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-ink">{offer.category}</span>
       <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 font-data text-[11px] font-medium text-white"><Clock size={12} /> {offer.durationMin} Min. Flugzeit</span>
     </div>
   );
@@ -47,7 +46,7 @@ export function OfferCard({ offer, active, onHover }: { offer: RundflugOffer; ac
       onMouseEnter={() => onHover?.(offer.orgId)}
       onMouseLeave={() => onHover?.(undefined)}
       className={cx(
-        "group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(11,22,38,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_20px_44px_-26px_rgba(11,37,69,0.45)]",
+        "group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(11,22,38,0.04)] transition",
         active ? "border-accent/60 ring-4 ring-accent/10" : "border-line/80"
       )}
     >

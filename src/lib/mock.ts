@@ -167,7 +167,7 @@ export type Organization = {
 
 // Fiktive Flugschulen an echten Flugplätzen
 export const organizations: Organization[] = [
-  { id: "hh", slug: "flugschule-hamburg", name: "Flugschule Hamburg", airfield: "Uetersen (EDHE)", city: "Hamburg", icao: "EDHE", lat: 53.6467, lng: 9.7042, about: "Seit über 30 Jahren bilden wir am Flugplatz Uetersen Piloten aus. Unsere Rundflüge führen über Elbe, Hafen und das Alte Land – mit erfahrenen Fluglehrern am Steuer.", commissionPct: 10, payoutStatus: "ausstehend", phone: "04122 000000", email: "rundfluege@flugschule-hamburg.test", usesApp: true },
+  { id: "hh", slug: "flugschule-musterhafen", name: "Flugschule Musterhafen", airfield: "Musterhafen (EDXX)", city: "Hamburg", icao: "EDXX", lat: 53.6467, lng: 9.7042, about: "Seit über 30 Jahren bilden wir am Flugplatz Musterhafen Piloten aus. Unsere Rundflüge führen über Elbe, Hafen und das Alte Land – mit erfahrenen Fluglehrern am Steuer.", commissionPct: 10, payoutStatus: "ausstehend", phone: "04122 000000", email: "rundfluege@flugschule-musterhafen.test", usesApp: true },
   { id: "nord", slug: "flugschule-nord", name: "Flugschule Nord", airfield: "Kiel-Holtenau (EDHK)", city: "Kiel", icao: "EDHK", lat: 54.3795, lng: 10.1452, about: "Zwischen Förde und Ostsee: Rundflüge über Kiel, den Nord-Ostsee-Kanal und die Küste.", commissionPct: 10, payoutStatus: "verbunden", phone: "0431 000000", email: "info@flugschule-nord.test", usesApp: true },
   { id: "brm", slug: "weserland-aviation", name: "Weserland Aviation", airfield: "Bremen (EDDW)", city: "Bremen", icao: "EDDW", lat: 53.0475, lng: 8.7867, about: "Rundflüge vom Verkehrsflughafen Bremen über Weser, Altstadt und bis an die Nordsee.", commissionPct: 10, payoutStatus: "verbunden", phone: "0421 000000", email: "hallo@weserland.test" },
   { id: "han", slug: "heideflug", name: "Heideflug Hannover", airfield: "Hannover (EDDV)", city: "Hannover", icao: "EDDV", lat: 52.4611, lng: 9.685, about: "Die Lüneburger Heide und das Steinhuder Meer von oben – mit Cessna oder Hubschrauber.", commissionPct: 10, payoutStatus: "verbunden", phone: "0511 000000", email: "flug@heideflug.test" },
@@ -178,30 +178,30 @@ export const organizations: Organization[] = [
 ];
 
 export const persons: Person[] = [
-  { id: "p-kbe", code: "KBE", firstName: "Klaus", lastName: "Berger", email: "fluglehrer@flugschule.test", phone: "0171 1111111", instructor: true, paxRating: true, member: "CHARTER" },
-  { id: "p-pla", code: "PLA", firstName: "Petra", lastName: "Lange", email: "p.lange@flugschule.test", phone: "0171 2222222", instructor: true, paxRating: true },
-  { id: "p-two", code: "TWO", firstName: "Thomas", lastName: "Wolf", email: "t.wolf@flugschule.test", phone: "0171 3333333", instructor: true, paxRating: true },
-  { id: "p-asc", code: "ASC", firstName: "Anna", lastName: "Schmidt", email: "schueler@flugschule.test", phone: "0172 4444444", instructor: false, member: "STUDENT" },
-  { id: "p-jwe", code: "JWE", firstName: "Jonas", lastName: "Weber", email: "j.weber@flugschule.test", phone: "0172 5555555", instructor: false, member: "STUDENT" },
-  { id: "p-lfi", code: "LFI", firstName: "Lena", lastName: "Fischer", email: "l.fischer@flugschule.test", phone: "0172 6666666", instructor: false, member: "STUDENT" },
-  { id: "p-mbr", code: "MBR", firstName: "Max", lastName: "Braun", email: "m.braun@flugschule.test", phone: "0172 7777777", instructor: false, member: "STUDENT" },
-  { id: "p-mha", code: "MHA", firstName: "Michael", lastName: "Hansen", email: "charter@flugschule.test", phone: "0173 8888888", instructor: false, member: "CHARTER", paxRating: true },
+  { id: "p-kbe", code: "JKR", firstName: "Jonas", lastName: "Kröger", email: "fluglehrer@flugschule.test", phone: "0171 1111111", instructor: true, paxRating: true, member: "CHARTER" },
+  { id: "p-pla", code: "ABG", firstName: "Anna", lastName: "Berg", email: "a.berg@flugschule.test", phone: "0171 2222222", instructor: true, paxRating: true },
+  { id: "p-two", code: "OPE", firstName: "Ole", lastName: "Peters", email: "o.peters@flugschule.test", phone: "0171 3333333", instructor: true, paxRating: true },
+  { id: "p-asc", code: "SNO", firstName: "Sara", lastName: "Nolte", email: "schueler@flugschule.test", phone: "0172 4444444", instructor: false, member: "STUDENT" },
+  { id: "p-jwe", code: "PWE", firstName: "Paul", lastName: "Weber", email: "p.weber@flugschule.test", phone: "0172 5555555", instructor: false, member: "STUDENT" },
+  { id: "p-lfi", code: "LHO", firstName: "Lena", lastName: "Hoff", email: "l.hoff@flugschule.test", phone: "0172 6666666", instructor: false, member: "STUDENT" },
+  { id: "p-mbr", code: "TBR", firstName: "Tim", lastName: "Brandt", email: "t.brandt@flugschule.test", phone: "0172 7777777", instructor: false, member: "STUDENT" },
+  { id: "p-mha", code: "FOH", firstName: "Frank", lastName: "Ohm", email: "charter@flugschule.test", phone: "0173 8888888", instructor: false, member: "CHARTER", paxRating: true },
   { id: "p-jne", code: "JNE", firstName: "Julia", lastName: "Neumann", email: "j.neumann@flugschule.test", phone: "0173 9999999", instructor: false, member: "CHARTER" },
 ];
 
 // Wer ist „ich“ je Demo-Rolle
 export const demoUsers: Record<Role, { personId?: string; label: string; email: string }> = {
   ADMIN: { label: "Flugschulleitung / Büro", email: "admin@flugschule.test" },
-  INSTRUCTOR: { personId: "p-kbe", label: "Fluglehrer · Klaus Berger", email: "fluglehrer@flugschule.test" },
-  STUDENT: { personId: "p-asc", label: "Flugschülerin · Anna Schmidt", email: "schueler@flugschule.test" },
-  CHARTER: { personId: "p-mha", label: "Charterpilot · Michael Hansen", email: "charter@flugschule.test" },
+  INSTRUCTOR: { personId: "p-pla", label: "Fluglehrerin · Anna Berg", email: "fluglehrer@flugschule.test" },
+  STUDENT: { personId: "p-asc", label: "Flugschülerin · Sara Nolte", email: "schueler@flugschule.test" },
+  CHARTER: { personId: "p-mha", label: "Charterpilot · Frank Ohm", email: "charter@flugschule.test" },
 };
 
 export const aircraft: Aircraft[] = [
-  { id: "a-eflo", reg: "D-EFLO", type: "Cessna 172S", simulator: false, status: "AKTIV", counterType: "Betriebsstunden", billing: "Blockzeit", counter: 4312.4, pricePerHour: 219 },
-  { id: "a-eham", reg: "D-EHAM", type: "Piper PA-28-181", simulator: false, status: "AKTIV", counterType: "Tacho", billing: "Zähler", counter: 2876.9, pricePerHour: 205 },
-  { id: "a-ekla", reg: "D-EKLA", type: "Cessna 152", simulator: false, status: "AKTIV", counterType: "Betriebsstunden", billing: "Blockzeit", counter: 8120.2, pricePerHour: 165 },
-  { id: "a-ewol", reg: "D-EWOL", type: "Diamond DA40 NG", simulator: false, status: "WARTUNG", statusReason: "100-h-Kontrolle in der Werft", expectedBack: dateOnly(3), counterType: "Hobbs", billing: "Flugzeit", counter: 1544.0, pricePerHour: 249 },
+  { id: "a-eflo", reg: "D-EXMA", type: "Cessna 172", simulator: false, status: "AKTIV", counterType: "Betriebsstunden", billing: "Blockzeit", counter: 4312.4, pricePerHour: 219 },
+  { id: "a-eham", reg: "D-EXMC", type: "Piper PA-28", simulator: false, status: "AKTIV", counterType: "Tacho", billing: "Zähler", counter: 2876.9, pricePerHour: 205 },
+  { id: "a-ekla", reg: "D-EXMB", type: "Cessna 172", simulator: false, status: "AKTIV", counterType: "Betriebsstunden", billing: "Blockzeit", counter: 8120.2, pricePerHour: 165 },
+  { id: "a-ewol", reg: "D-EXMD", type: "Diamond DA40 NG", simulator: false, status: "WARTUNG", statusReason: "100-h-Kontrolle in der Werft", expectedBack: dateOnly(3), counterType: "Hobbs", billing: "Flugzeit", counter: 1544.0, pricePerHour: 249 },
   { id: "a-sim1", reg: "SIM-1", type: "ALSIM AL172 (Simulator)", simulator: true, status: "AKTIV", counterType: "keiner", billing: "Blockzeit", counter: 0, pricePerHour: 95 },
 ];
 
@@ -301,13 +301,13 @@ export const lessons: Lesson[] = [
 ];
 
 export const auditLog: AuditEntry[] = [
-  { id: "al1", at: dayOffset(-1, 15, 21), who: "Jonas Weber (JWE)", entity: "Mangel D-EKLA", action: "angelegt", after: "Bremse links schleift · sperrend" },
-  { id: "al2", at: dayOffset(-1, 15, 30), who: "Jonas Weber (JWE)", entity: "Flug D-EKLA", action: "angelegt", after: "EDHE→EDHE · 5 Ldg. · Zähler 8119,1→8120,2" },
-  { id: "al3", at: dayOffset(-1, 15, 31), who: "System", entity: "Flugzeug D-EKLA", action: "geändert", before: "Zähler 8119,1", after: "Zähler 8120,2" },
-  { id: "al4", at: dayOffset(-2, 8, 2), who: "Büro (admin@flugschule.test)", entity: "Flugzeug D-EWOL", action: "geändert", before: "Status: aktiv", after: "Status: Wartung · 100-h-Kontrolle" },
-  { id: "al5", at: dayOffset(-3, 7, 45), who: "Petra Lange (PLA)", entity: "Reservierung D-EFLO", action: "storniert", before: "bestätigt", after: "storniert · Grund: Wetter" },
-  { id: "al6", at: dayOffset(-12, 18, 10), who: "Petra Lange (PLA)", entity: "Alleinflugfreigabe JWE", action: "angelegt", after: "Lokal · gültig 30 Tage" },
-  { id: "al7", at: dayOffset(-14, 9, 0), who: "Büro (admin@flugschule.test)", entity: "Buchungsregeln", action: "geändert", before: "Vorlage: Verein", after: "Vorlage: Typische Flugschule" },
+  { id: "al1", at: dayOffset(-1, 15, 21), who: "Paul Weber (PWE)", entity: "Mangel D-EXMB", action: "angelegt", after: "Bremse links schleift · sperrend" },
+  { id: "al2", at: dayOffset(-1, 15, 30), who: "Paul Weber (PWE)", entity: "Flug D-EXMB", action: "angelegt", after: "EDHE→EDHE · 5 Ldg. · Zähler 8119,1→8120,2" },
+  { id: "al3", at: dayOffset(-1, 15, 31), who: "System", entity: "Flugzeug D-EXMB", action: "geändert", before: "Zähler 8119,1", after: "Zähler 8120,2" },
+  { id: "al4", at: dayOffset(-2, 8, 2), who: "Birte Lange (BLA)", entity: "Flugzeug D-EXMD", action: "geändert", before: "Status: aktiv", after: "Status: Wartung · 100-h-Kontrolle" },
+  { id: "al5", at: dayOffset(-3, 7, 45), who: "Anna Berg (ABG)", entity: "Reservierung D-EXMA", action: "storniert", before: "bestätigt", after: "storniert · Grund: Wetter" },
+  { id: "al6", at: dayOffset(-12, 18, 10), who: "Anna Berg (ABG)", entity: "Alleinflugfreigabe PWE", action: "angelegt", after: "Lokal · gültig 30 Tage" },
+  { id: "al7", at: dayOffset(-14, 9, 0), who: "Birte Lange (BLA)", entity: "Buchungsregeln", action: "geändert", before: "Vorlage: Verein", after: "Vorlage: Typische Flugschule" },
 ];
 
 export type BookingRules = {
@@ -401,10 +401,10 @@ export type Voucher = {
 };
 
 export const offers: RundflugOffer[] = [
-  // Flugschule Hamburg – echte Flotte aus der App
-  { id: "o-elbe", orgId: "hh", title: "Elbe & Hamburger Hafen", teaser: "Landungsbrücken, Elbphilharmonie und Containerriesen von oben.", description: "Vom Flugplatz Uetersen geht es elbaufwärts Richtung Hamburg. Über dem Hafen siehst du Containerterminals, Elbphilharmonie und Speicherstadt, zurück fliegen wir über das Alte Land.", durationMin: 45, price: 289, maxPax: 3, maxPayloadKg: 250, category: "Motorflug", aircraftType: "Cessna 172 / Piper PA-28", aircraftIds: ["a-eflo", "a-eham"], highlights: ["Elbphilharmonie", "Containerhafen", "Altes Land"], voucherYears: 3, active: true, palette: ["#38bdf8", "#0b2545"] },
+  // Flugschule Musterhafen – echte Flotte aus der App
+  { id: "o-elbe", orgId: "hh", title: "Elbe & Hamburger Hafen", teaser: "Landungsbrücken, Elbphilharmonie und Containerriesen von oben.", description: "Vom Flugplatz Musterhafen geht es elbaufwärts Richtung Hamburg. Über dem Hafen siehst du Containerterminals, Elbphilharmonie und Speicherstadt, zurück fliegen wir über das Alte Land.", durationMin: 45, price: 289, maxPax: 3, maxPayloadKg: 250, category: "Motorflug", aircraftType: "Cessna 172 / Piper PA-28", aircraftIds: ["a-eflo", "a-eham"], highlights: ["Elbphilharmonie", "Containerhafen", "Altes Land"], voucherYears: 3, active: true, palette: ["#38bdf8", "#0b2545"] },
   { id: "o-sunset", orgId: "hh", title: "Sonnenuntergang über der Elbe", teaser: "Goldene Stunde über Elbmarsch und Wattenmeer-Rand.", description: "Wir starten kurz vor Sonnenuntergang und fliegen elbabwärts Richtung Glückstadt und Brunsbüttel. Ideal für Paare und als Geschenk.", durationMin: 60, price: 349, maxPax: 3, maxPayloadKg: 250, category: "Motorflug", aircraftType: "Cessna 172", aircraftIds: ["a-eflo"], highlights: ["Goldene Stunde", "Elbmündung", "Glückstadt"], voucherYears: 3, active: true, palette: ["#f59e0b", "#f0247a"] },
-  { id: "o-schnupper", orgId: "hh", title: "Schnupperflug mit Steuern", teaser: "20 Minuten, du darfst selbst ans Steuer – mit Fluglehrer.", description: "Der perfekte Einstieg: kurze Einweisung am Boden, dann übernimmst du in der Luft selbst das Steuer. Mit Eintrag ins Erinnerungs-Flugbuch.", durationMin: 20, price: 129, maxPax: 1, maxPayloadKg: 110, category: "Motorflug", aircraftType: "Cessna 152", aircraftIds: ["a-ekla"], highlights: ["Selbst steuern", "Fluglehrer an Bord", "Urkunde"], voucherYears: 3, active: true, palette: ["#8b7cf6", "#38bdf8"] },
+  { id: "o-schnupper", orgId: "hh", title: "Schnupperflug mit Steuern", teaser: "20 Minuten, du darfst selbst ans Steuer – mit Fluglehrer.", description: "Der perfekte Einstieg: kurze Einweisung am Boden, dann übernimmst du in der Luft selbst das Steuer. Mit Eintrag ins Erinnerungs-Flugbuch.", durationMin: 20, price: 129, maxPax: 1, maxPayloadKg: 110, category: "Motorflug", aircraftType: "Cessna 172", aircraftIds: ["a-ekla"], highlights: ["Selbst steuern", "Fluglehrer an Bord", "Urkunde"], voucherYears: 3, active: true, palette: ["#8b7cf6", "#38bdf8"] },
   // Flugschule Nord
   { id: "o-kiel", orgId: "nord", title: "Kieler Förde & Ostseeküste", teaser: "Fördedampfer, Marinehafen und Strände bis Laboe.", description: "Wir folgen der Förde hinaus bis zum Marine-Ehrenmal Laboe und zurück entlang der Küste.", durationMin: 40, price: 259, maxPax: 3, maxPayloadKg: 240, category: "Motorflug", aircraftType: "Cessna 172", aircraftIds: [], highlights: ["Kieler Förde", "Laboe", "Ostsee"], voucherYears: 3, active: true, palette: ["#0ea5e9", "#143a66"] },
   { id: "o-nok", orgId: "nord", title: "Nord-Ostsee-Kanal", teaser: "Die meistbefahrene künstliche Wasserstraße der Welt.", description: "Entlang des Kanals bis Rendsburg mit der Eisenbahnhochbrücke und zurück über die Hüttener Berge.", durationMin: 60, price: 339, maxPax: 3, maxPayloadKg: 240, category: "Motorflug", aircraftType: "Cessna 172", aircraftIds: [], highlights: ["Rendsburger Hochbrücke", "Schiffe im Kanal"], voucherYears: 3, active: true, palette: ["#22d3ee", "#0b2545"] },

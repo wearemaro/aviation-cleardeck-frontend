@@ -21,9 +21,7 @@ export default function SchoolPage() {
       <Link href="/#angebote" className="inline-flex items-center gap-1 text-sm text-mute hover:text-ink"><ArrowLeft size={14} /> Alle Rundflüge</Link>
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="relative overflow-hidden rounded-3xl bg-night p-8 text-white sm:p-10">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky opacity-25 blur-[90px]" />
-          <div className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-accent opacity-20 blur-[90px]" />
-          <span className="relative inline-flex items-center gap-1.5 font-data text-[11px] uppercase tracking-[0.16em] text-white/50"><MapPin size={12} /> {org.airfield}</span>
+          <span className="relative inline-flex items-center gap-1.5 text-xs text-white/50"><MapPin size={12} /> {org.airfield}</span>
           <h1 className="relative mt-4 text-3xl font-medium tracking-tight sm:text-4xl">{org.name}</h1>
           <p className="relative mt-4 max-w-xl text-white/65">{org.about}</p>
           <div className="relative mt-6 flex flex-wrap gap-4 text-sm text-white/70">

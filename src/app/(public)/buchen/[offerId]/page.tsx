@@ -1,5 +1,6 @@
 "use client";
 
+import { DatumFeld } from "@/components/DatumZeit";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
@@ -95,7 +96,7 @@ function BookingPage() {
       <h1 className="mt-3 text-2xl font-medium tracking-tight text-ink sm:text-3xl">{viaVoucher ? "Gutschein einlösen" : "Termin anfragen"}</h1>
       <div className="mt-5"><Stepper steps={steps} current={step} onJump={setStep} /></div>
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="mt-6 grid items-start gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="rounded-3xl border border-line/80 bg-white p-5 sm:p-7">
           {/* ---------- 1. Termin ---------- */}
           {step === 0 && (
@@ -145,7 +146,7 @@ function BookingPage() {
                     {windows.map((w, i) => (
                       <div key={i} className="flex flex-wrap items-center gap-2 rounded-2xl border border-line p-3">
                         <span className="grid h-7 w-7 place-items-center rounded-full bg-paper font-data text-xs text-mute">{i + 1}</span>
-                        <input type="date" min={toLocalIso(startOfDay(1)).slice(0, 10)} value={w.date} onChange={(e) => setWindows((ws) => ws.map((x, j) => (j === i ? { ...x, date: e.target.value } : x)))} className={cx(inputCls, "w-auto")} />
+                        <DatumFeld min={toLocalIso(startOfDay(1)).slice(0, 10)} value={w.date} onChange={(v) => setWindows((ws) => ws.map((x, j) => (j === i ? { ...x, date: v } : x)))} />
                         <Segmented size="sm" value={w.part} onChange={(v) => setWindows((ws) => ws.map((x, j) => (j === i ? { ...x, part: v } : x)))} options={dayParts.map((d) => ({ value: d.value, label: d.label }))} />
                         {windows.length > 1 && <button type="button" onClick={() => setWindows((ws) => ws.filter((_, j) => j !== i))} className="ml-auto rounded-lg p-2 text-mute hover:bg-red-50 hover:text-red-600" aria-label="Entfernen"><Trash2 size={15} /></button>}
                       </div>
@@ -237,7 +238,7 @@ function BookingPage() {
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
             {step > 0 ? <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-mute hover:bg-paper hover:text-ink"><ArrowLeft size={15} /> Zurück</button> : <span />}
             {last ? (
-              <button type="button" disabled={!stepOk[step]} onClick={submit} className="bg-cta glow-cta inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed">
+              <button type="button" disabled={!stepOk[step]} onClick={submit} className="bg-cta inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-600 disabled:cursor-not-allowed">
                 {viaVoucher ? <><Gift size={16} /> Gutschein einlösen & anfragen</> : <><Lock size={15} /> Anfragen · {eur(offer.price)} reservieren</>}
               </button>
             ) : (

@@ -88,7 +88,7 @@ function StatusPage() {
               <p>{b.status === "VERSCHOBEN" ? `Leider lässt das Wetter den Flug nicht zu. ${org.name} schlägt vor:` : `Dein Wunschtermin klappt leider nicht. ${org.name} schlägt vor:`}</p>
               <div className="my-4 rounded-xl bg-white px-4 py-3 font-display text-lg font-medium text-ink ring-1 ring-line">{fmtSlot(b.proposal.start)}</div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => acceptProposal(b.id)} className="bg-cta glow-cta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
+                <button onClick={() => acceptProposal(b.id)} className="bg-cta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
                   <CalendarCheck size={16} /> Termin annehmen{b.payment.state === "RESERVIERT" ? ` · ${eur(b.payment.amount)} abbuchen` : ""}
                 </button>
                 <button onClick={() => declineProposal(b.id)} className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink hover:border-red-300 hover:text-red-700">

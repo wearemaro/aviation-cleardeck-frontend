@@ -1,5 +1,6 @@
 "use client";
 
+import { DatumFeld, UhrzeitFeld, viertelstunden } from "./DatumZeit";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CalendarClock, ChevronLeft, ChevronRight, CloudRain, ExternalLink, Gift, Mail, Phone, XCircle } from "lucide-react";
 import Link from "next/link";
@@ -143,7 +144,7 @@ export function RequestModal({ booking, onClose }: { booking: RundflugBooking | 
             </div>
           </div>
           <div className="rounded-xl bg-paper px-4 py-3 text-sm sm:w-56">
-            <div className="font-data text-[10px] uppercase tracking-[0.12em] text-mute">{b.wish.type === "SLOT" ? "Gewählter Slot" : "Wunschzeitfenster"}</div>
+            <div className="text-xs text-mute">{b.wish.type === "SLOT" ? "Gewählter Slot" : "Wunschzeitfenster"}</div>
             <div className="mt-0.5 font-medium text-ink">{wishText(b)}</div>
             <div className="mt-2"><AuthDeadline b={b} /></div>
           </div>
@@ -192,8 +193,8 @@ export function RequestModal({ booking, onClose }: { booking: RundflugBooking | 
             ) : (
               <>
                 <div className="grid gap-3 sm:grid-cols-4">
-                  <Field label="Datum"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-                  <Field label="Start"><input type="time" step={900} className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+                  <Field label="Datum" as="div"><DatumFeld className="w-full" value={date} onChange={setDate} /></Field>
+                  <Field label="Start" as="div"><UhrzeitFeld className="w-full" value={time} onChange={setTime} optionen={viertelstunden(6, 22)} /></Field>
                   <Field label="Flugzeug" as="div">
                     <Select value={aircraftId} onChange={setAircraftId} options={planes.map((a) => ({ value: a.id, label: a.reg, hint: a.type }))} />
                   </Field>

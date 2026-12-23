@@ -25,7 +25,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
 
 export function Card({ children, className, title, action, flush, bodyClassName }: { children: React.ReactNode; className?: string; title?: React.ReactNode; action?: React.ReactNode; flush?: boolean; bodyClassName?: string }) {
   return (
-    <section className={cx("flex min-w-0 flex-col rounded-2xl border border-line/80 bg-white shadow-[0_1px_2px_rgba(11,22,38,0.04),0_12px_32px_-20px_rgba(11,37,69,0.18)]", className)}>
+    <section className={cx("flex min-w-0 flex-col rounded-2xl border border-line/80 bg-white shadow-[0_1px_2px_rgba(11,22,38,0.04)]", className)}>
       {title && (
         <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line/80 px-5">
           <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">{title}</h2>
@@ -40,7 +40,7 @@ export function Card({ children, className, title, action, flush, bodyClassName 
 export function Button({ children, variant = "primary", className, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "accent" | "ghost" | "danger" | "subtle" }) {
   const v = {
     primary: "bg-night text-white hover:bg-navy disabled:bg-slate-300",
-    accent: "bg-cta glow-cta text-white font-semibold hover:brightness-110 disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none",
+    accent: "bg-cta text-white font-semibold hover:bg-accent-600 disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none",
     ghost: "border border-line bg-white text-ink hover:border-sky/50 hover:bg-sky/5",
     danger: "bg-red-600 text-white hover:bg-red-700",
     subtle: "text-navy hover:bg-sky-50",
@@ -77,9 +77,8 @@ export function Dot({ light, label }: { light: Light; label?: string }) {
 export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-night/50 p-4 pt-[8vh] backdrop-blur-sm" onMouseDown={onClose}>
-      <div className={cx("w-full animate-pop overflow-hidden rounded-3xl bg-white shadow-[0_40px_100px_-30px_rgba(7,11,26,0.6)]", wide ? "max-w-3xl" : "max-w-lg")} onMouseDown={(e) => e.stopPropagation()}>
-        <div className="bg-horizon h-1" />
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-night/50 p-4 pt-[8vh]" onMouseDown={onClose}>
+      <div className={cx("w-full animate-pop overflow-hidden rounded-3xl bg-white", wide ? "max-w-3xl" : "max-w-lg")} onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h3 className="font-display text-base font-medium text-ink">{title}</h3>
           <button onClick={onClose} className="rounded-md p-1 text-mute hover:bg-slate-100"><X size={18} /></button>
@@ -123,7 +122,7 @@ export function Table({ head, children }: { head: React.ReactNode[]; children: R
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-left font-data text-[10.5px] uppercase tracking-[0.12em] text-mute">
+          <tr className="border-b border-line text-left text-xs text-mute">
             {head.map((h, i) => (
               <th key={i} className="whitespace-nowrap px-4 py-2.5 font-medium">{h}</th>
             ))}
@@ -146,9 +145,8 @@ export function Empty({ text }: { text: string }) {
 export function Stat({ label, value, sub, tone, icon, href }: { label: string; value: React.ReactNode; sub?: string; tone?: "red" | "amber"; icon?: React.ReactNode; href?: string }) {
   const body = (
     <>
-      <div className="bg-horizon absolute inset-x-0 top-0 h-[2px] opacity-0 transition group-hover:opacity-100" />
       <div className="flex items-start justify-between gap-3">
-        <div className="font-data text-[10.5px] uppercase tracking-[0.12em] text-mute">{label}</div>
+        <div className="text-xs text-mute">{label}</div>
         {icon && (
           <span className={cx("grid h-8 w-8 shrink-0 place-items-center rounded-xl", tone === "red" ? "bg-red-50 text-red-600" : tone === "amber" ? "bg-amber-50 text-amber-600" : "bg-sky/10 text-sky-600")}>{icon}</span>
         )}
@@ -157,7 +155,7 @@ export function Stat({ label, value, sub, tone, icon, href }: { label: string; v
       <div className="mt-2 h-4 text-xs text-mute">{sub}</div>
     </>
   );
-  const cls = "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 bg-white p-5 shadow-[0_1px_2px_rgba(11,22,38,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-24px_rgba(11,37,69,0.35)]";
+  const cls = "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 bg-white p-5 shadow-[0_1px_2px_rgba(11,22,38,0.04)] transition";
   return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -165,7 +163,7 @@ export function Stat({ label, value, sub, tone, icon, href }: { label: string; v
 export function Avatar({ code, size = "md", dark }: { code?: string; size?: "sm" | "md" | "lg"; dark?: boolean }) {
   const s = { sm: "h-7 w-7 text-[9.5px]", md: "h-8 w-8 text-[10px]", lg: "h-10 w-10 text-[11px]" }[size];
   return (
-    <span className="inline-block shrink-0 rounded-full bg-horizon p-[1.5px]">
+    <span className={cx("inline-block shrink-0 rounded-full p-px", dark ? "bg-white/25" : "bg-line")}>
       <span className={cx("grid place-items-center rounded-full font-data font-semibold", s, dark ? "bg-night text-white" : "bg-white text-ink")}>{code ?? "–"}</span>
     </span>
   );
@@ -201,9 +199,9 @@ export function Segmented<T extends string | number>({ value, onChange, options,
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cx(
-              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition",
+              "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition",
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5",
-              full && "flex-1",
+              full ? "min-w-0 flex-1" : "whitespace-nowrap",
               active ? "bg-night text-white shadow-sm" : "text-mute hover:bg-paper hover:text-ink"
             )}
           >
@@ -339,9 +337,9 @@ export function Select<T extends string | number>({
         className={cx(
           trigger
             ? triggerClassName
-            : cx("flex h-[42px] w-full items-center gap-2.5 rounded-xl border px-3 text-sm outline-none transition disabled:cursor-not-allowed disabled:opacity-60",
-                dark ? "border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.08]" : "border-line bg-white text-ink hover:border-sky/50",
-                open && (dark ? "border-white/25" : "border-sky ring-4 ring-sky/15"), triggerClassName),
+            : cx("flex h-11 w-full items-center gap-2.5 rounded-xl border px-3 text-sm font-medium outline-none transition disabled:cursor-not-allowed disabled:opacity-60",
+                dark ? "border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.08]" : "border-line-2 bg-white text-ink hover:border-sky-600/60",
+                open && (dark ? "border-white/25" : "border-sky-600 ring-4 ring-sky/15"), triggerClassName),
           className
         )}
       >
@@ -354,8 +352,8 @@ export function Select<T extends string | number>({
           style={pos}
           onMouseDown={(e) => e.stopPropagation()}
           className={cx(
-            "fixed z-[60] animate-pop overflow-y-auto rounded-2xl border p-1.5 shadow-[0_24px_60px_-20px_rgba(7,11,26,0.45)]",
-            dark ? "border-white/10 bg-[#0d1428]/95 text-white backdrop-blur-xl" : "border-line bg-white text-ink"
+            "aufklapp fixed z-[70] animate-pop overflow-y-auto p-1.5",
+            dark && "aufklapp-dunkel"
           )}
         >
           {options.map((o, i) => {
@@ -363,7 +361,7 @@ export function Select<T extends string | number>({
             const showGroup = o.group && o.group !== options[i - 1]?.group;
             return (
               <div key={String(o.value)}>
-                {showGroup && <div className={cx("px-2.5 pb-1 pt-2.5 font-data text-[10px] uppercase tracking-[0.14em]", dark ? "text-white/40" : "text-mute")}>{o.group}</div>}
+                {showGroup && <div className={cx("px-2.5 pb-1 pt-2.5 text-xs", dark ? "text-white/40" : "text-mute")}>{o.group}</div>}
                 <div
                   data-idx={i}
                   role="option"
@@ -374,7 +372,8 @@ export function Select<T extends string | number>({
                   className={cx(
                     "flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm",
                     o.disabled && "cursor-not-allowed opacity-50",
-                    i === active && !o.disabled && (dark ? "bg-white/[0.08]" : "bg-paper")
+                    isSel && !dark && "bg-sky-soft text-sky-ink",
+                    i === active && !o.disabled && (dark ? "bg-white/[0.08]" : !isSel && "bg-well")
                   )}
                 >
                   {o.icon}

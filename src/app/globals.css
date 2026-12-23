@@ -1,6 +1,40 @@
 @import "tailwindcss";
 
-@theme {
+/* Bedeutungsfarben für den Flugschulbereich; static, weil auch die Seitenlogik sie als Variable nutzt */
+@theme static {
+  --color-ink-2: #334258;
+  --color-line-2: #d3dbe6;
+  --color-well: #edf1f7;
+  --color-grey: #8794a7;
+  --color-grey-2: #c3ccd9;
+  --color-link: #0369a1;
+  --color-sky-ink: #075985;
+  --color-sky-soft: #e0f2fe;
+  --color-sky-faint: #f3faff;
+  --color-sky-line: #a5d8f5;
+  --color-ok: #059669;
+  --color-ok-ink: #065f46;
+  --color-ok-soft: #ecfdf5;
+  --color-ok-line: #a7e8cd;
+  --color-warn: #b45309;
+  --color-warn-ink: #78350f;
+  --color-warn-soft: #fef3c7;
+  --color-warn-faint: #fffbeb;
+  --color-warn-line: #f5d38a;
+  --color-bad: #dc2626;
+  --color-bad-ink: #991b1b;
+  --color-bad-soft: #fef2f2;
+  --color-bad-line: #f5bcbc;
+  --color-info: #5b78b8;
+  --color-info-ink: #2b4478;
+  --color-info-soft: #eef3fb;
+  --color-info-line: #c4d3ee;
+  --color-night-2: #0f1730;
+  --color-night-3: #18213d;
+  --color-night-line: #2a3452;
+}
+
+@theme static {
   /* Aviation ClearDeck – Marke */
   --color-night: #070b1a;      /* Seitenleiste, Login */
   --color-navy: #0b2545;       /* Texte, dunkle Flächen */
@@ -30,13 +64,11 @@
 
 body { @apply bg-paper text-ink antialiased; font-feature-settings: "ss01", "cv11"; }
 
-/* Horizont-Verlauf: Himmelblau → Pink */
-.bg-horizon { background-image: linear-gradient(100deg, var(--color-sky) 0%, #8b7cf6 52%, var(--color-accent) 100%); }
-.text-horizon { background-image: linear-gradient(100deg, var(--color-sky) 0%, #8b7cf6 45%, var(--color-accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bg-cta { background-image: linear-gradient(135deg, #ff4f9a 0%, var(--color-accent) 55%, #c4167a 100%); }
-.glow-cta { box-shadow: 0 8px 24px -8px rgb(240 36 122 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.25); }
-.ring-horizon { position: relative; }
-.ring-horizon::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(100deg, var(--color-sky), var(--color-accent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+/* Markenflächen: bewusst einfarbig. Der Verlauf bleibt dem Logo vorbehalten. */
+.bg-horizon { background-color: var(--color-navy); }
+.text-horizon { color: var(--color-sky); }
+.bg-cta { background-color: var(--color-accent); }
+.ring-horizon { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
 
 /* Zeiten, Zählerstände, Kennzeichen: Instrumenten-Optik */
 .tabular-nums, .font-data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -47,7 +79,60 @@ h1, .font-display { font-family: var(--font-display); }
 
 :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-.bg-cta:disabled { background-image: none; background-color: #e2e8f0; color: #94a3b8; box-shadow: none; }
+.bg-cta:disabled { background-color: #e2e8f0; color: #94a3b8; }
+
+/* Flugschulbereich */
+.karte { box-shadow: 0 1px 2px rgb(11 22 38 / 0.04); }
+.handy { position: relative; display: flex; width: calc(100% + 2rem); height: calc(100dvh - 4rem); margin: -1.25rem -1rem; }
+@media (min-width: 640px) { .handy { width: 390px; height: 844px; margin: 0 auto; border: 1px solid var(--color-line); border-radius: 24px; } }
+
+/* Aufklappende Listen, Uhrzeit- und Datumsfelder */
+.aufklapp { border: 1px solid var(--color-line); border-radius: 16px; background: white; color: var(--color-ink); box-shadow: 0 12px 32px -8px rgb(11 22 38 / 0.18); }
+.aufklapp-dunkel { border-color: rgb(255 255 255 / 0.1); background: #0d1428; color: white; }
+.aufklapp, .aufklapp * { scrollbar-width: thin; scrollbar-color: var(--color-grey-2) transparent; }
+.feld { transition: border-color 0.15s, box-shadow 0.15s; }
+.feld:hover { border-color: var(--color-sky-600) !important; }
+.feld[aria-expanded="true"] { box-shadow: 0 0 0 4px rgb(56 189 248 / 0.15); }
+
+/* Seiten füllen die ganze Breite und mindestens die Fensterhöhe */
+.seite-voll { flex: 1 1 auto; }
+@media (min-width: 1024px) {
+  .zeile-voll { flex: 1 1 auto; align-items: stretch; }
+  .zeile-voll > div > .karte:nth-last-child(1 of .karte) { flex-grow: 1; }
+  .zeile-voll [class*="max-h-1"] { max-height: none; }
+  .zeile-voll > .liste-links { position: sticky; top: 5.25rem; align-self: flex-start; min-height: calc(100dvh - 13rem); }
+  /* lange Seiten: rechte Spalte läuft mit, statt leer bis unten gestreckt zu werden */
+  .zeile-ruhig { align-items: flex-start; }
+  .zeile-ruhig > div > .karte:nth-last-child(1 of .karte) { flex-grow: 0; }
+}
+@media (min-width: 1700px) {
+  .spalten-2 { display: block; columns: 2; column-gap: 16px; }
+  .spalten-2 > * { break-inside: avoid; margin-bottom: 16px; }
+}
+.zeit-paar button, .zeit-paar > div > span + span { height: 44px !important; }
+input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+@media (max-width: 640px) {
+  .zeit-paar { width: 100%; }
+  .zeit-paar > :first-child { flex: 1 1 0; min-width: 0; }
+  .zeit-paar > :first-child > button { width: 100%; min-width: 0 !important; padding: 0 10px !important; font-size: 13px !important; white-space: nowrap; }
+}
+
+/* Kalender: Tag, Woche und Monat füllen das Fenster */
+.kal-flaeche { display: flex; flex: 1 1 auto; }
+.kal-innen { display: flex; flex: 1 1 auto; flex-direction: column; }
+.kal-zeile { flex: 1 0 52px; }
+.kal-innen > :last-child { border-bottom: 0; }
+.kal-monat { flex: 1 0 106px; }
+.kal-monat > .mday { min-height: 0 !important; }
+.kal-woche { height: auto; }
+.kal-block { container-type: size; transition: box-shadow 0.15s; }
+.kal-block:hover { box-shadow: 0 4px 12px -4px rgb(11 22 38 / 0.25); }
+.kal-mehr { display: none; font-size: 11px; line-height: 1.35; opacity: 0.8; overflow: hidden; }
+@container (min-height: 58px) and (min-width: 84px) { .kal-mehr { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
+.kal-seite { position: fixed; inset: auto 0 0; z-index: 45; max-height: 80dvh; overflow-y: auto; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgb(11 22 38 / 0.22); }
+@media (min-width: 760px) { .kal-seite { inset: 4rem 0 0 auto; width: 360px; max-height: none; border-radius: 0; } }
+@media (min-width: 1280px) { .kal-seite { position: static; flex: 0 0 340px; border-radius: 16px; box-shadow: none; } }
+@media (max-width: 640px) { .aufklapp-liste { left: 0 !important; right: auto !important; width: 100% !important; } }
 
 /* Öffentliche Seiten */
 .leaflet-container { font-family: var(--font-sans); background: #dfe9f3; }

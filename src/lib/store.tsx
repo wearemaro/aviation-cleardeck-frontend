@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import * as M from "./mock";
 import type { Role } from "./mock";
 import { fmtTime } from "./logic";
+import { PERSIST_KEY, SCHULE } from "./konstanten";
+import { PERSONEN, PERSON_KEY, personVon } from "@/features/schule/personen";
 import { AUTH_DAYS, blockMinutes, eur, newCode, priceSplit } from "./rundflug";
 
 type State = {
@@ -36,10 +38,10 @@ type Ctx = State & {
   role: Role | null;
   orgId: string;
   me?: M.Person;
+  personCode: string | null;
   whoLabel: string;
-  login: (r: Role) => void;
+  login: (code: string) => void;
   logout: () => void;
-  setOrg: (id: string) => void;
   addReservation: (r: Omit<M.Reservation, "id">, note?: string) => void;
   cancelReservation: (id: string, reason: string) => void;
   confirmReservation: (id: string, ok: boolean) => void;
@@ -91,7 +93,6 @@ const initial: State = {
 };
 
 // Dieser Teil übersteht im Dummy einen Reload, damit der Weg Marktplatz → Login → Bestätigen → Statusseite durchspielbar ist.
-const PERSIST_KEY = "cd-demo-v1";
 const persistKeys = ["offers", "rundflugBookings", "vouchers", "reservations", "audit"] as const;
 
 const nowIso = () => M.toLocalIso(new Date());
@@ -103,15 +104,15 @@ const nid = (p: string) => `${p}${Date.now().toString(36)}${++idc}`;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [s, setS] = useState<State>(initial);
-  const [role, setRole] = useState<Role | null>(null);
-  const [orgId, setOrgId] = useState("hh");
+  const [personCode, setPersonCode] = useState<string | null>(null);
+  const orgId = SCHULE;
   const [toast, setToast] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
-      const r = localStorage.getItem("fo-role") as Role | null;
-      if (r) setRole(r);
+      const p = personVon(localStorage.getItem(PERSON_KEY));
+      if (p) setPersonCode(p.code);
       const saved = localStorage.getItem(PERSIST_KEY);
       if (saved) setS((p) => ({ ...p, ...JSON.parse(saved) }));
     } catch {}
@@ -125,8 +126,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [ready, s]);
 
+  const person = personVon(personCode);
+  const role: Role | null = person?.role ?? null;
   const me = role ? s.persons.find((p) => p.id === M.demoUsers[role].personId) : undefined;
-  const whoLabel = role === "ADMIN" ? "Büro (admin@flugschule.test)" : me ? `${me.firstName} ${me.lastName} (${me.code})` : "–";
+  const whoLabel = person ? `${person.name} (${person.code})` : "–";
 
   const notify = useCallback((t: string) => {
     setToast(t);
@@ -144,22 +147,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value: Ctx = {
     ...s,
     role,
+    personCode,
     orgId,
     me,
     whoLabel,
     toast,
     notify,
-    login: (r) => {
-      setRole(r);
-      try { localStorage.setItem("fo-role", r); } catch {}
+    login: (code) => {
+      const p = personVon(code) ?? PERSONEN[0];
+      // Zuerst speichern: Die Flugschulseiten lesen die Person beim Aufbau von dort.
+      try { localStorage.setItem(PERSON_KEY, p.code); } catch {}
+      setPersonCode(p.code);
     },
     logout: () => {
-      setRole(null);
-      try { localStorage.removeItem("fo-role"); } catch {}
-    },
-    setOrg: (id) => {
-      setOrgId(id);
-      notify(`Flugschule gewechselt: ${M.organizations.find((o) => o.id === id)?.name}`);
+      try { localStorage.removeItem(PERSON_KEY); } catch {}
+      setPersonCode(null);
     },
     addReservation: (r, note) => {
       setS((p) => ({

@@ -1,0 +1,18 @@
+/* Hover-, Fokus- und Laufschrift-Regeln der Flugschulseiten */
+.cbrow{background:transparent}.cbrow:hover{background:var(--color-well)}
+.cbrow:focus-visible{outline:2px solid var(--color-sky-600);outline-offset:-2px}
+.dkrow{background:transparent}.dkrow:hover{background:rgba(22,25,29,0.035)}
+.dkpick{background:transparent}.dkpick:hover{background:var(--color-paper)}
+.slot{position:absolute;top:4px;bottom:4px;border:0;padding:0;margin:0;background:transparent;border-radius:6px;cursor:pointer;z-index:1}
+.slot:hover{background:var(--color-sky-soft);outline:1px dashed var(--color-sky-600)}
+.mday:hover{box-shadow:inset 0 0 0 1.5px var(--color-sky-600)}
+.mkw{border:0;background:var(--color-paper);color:var(--color-mute);font-size:11px;padding:0;cursor:pointer}
+.mkw:hover{background:var(--color-sky-soft);color:var(--color-sky-ink)}
+.mday:focus-visible,.mkw:focus-visible{outline:2px solid var(--color-sky-600);outline-offset:-2px}
+.slot:hover::after{content:"+ " attr(data-t);position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--color-sky-ink);white-space:nowrap}
+.mtpick{background:transparent}.mtpick:hover{background:var(--color-paper)}
+@keyframes rfTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rf-tick{display:flex;gap:64px;width:max-content;animation:rfTick 60s linear infinite;padding-left:24px}
+.scpick{background:transparent}.scpick:hover{background:var(--color-paper)}
+@keyframes wdTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.wd-tick{display:flex;gap:64px;width:max-content;animation:wdTick 60s linear infinite;padding-left:24px}

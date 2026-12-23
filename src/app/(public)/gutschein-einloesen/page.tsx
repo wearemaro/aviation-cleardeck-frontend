@@ -54,7 +54,7 @@ function Redeem() {
                 <div className="mt-1 text-lg font-semibold text-ink">{offer.title}</div>
                 <div className="text-sm text-mute">{org.name} · {org.airfield} · gültig bis {new Date(v.validUntil + "T00:00").toLocaleDateString("de-DE")}</div>
                 {v.message && <p className="mt-3 text-sm italic text-ink/80">„{v.message}“</p>}
-                <Link href={`/buchen/${offer.id}?gutschein=${v.code}`} className="bg-cta glow-cta mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white">Termin wählen <ArrowRight size={15} /></Link>
+                <Link href={`/buchen/${offer.id}?gutschein=${v.code}`} className="bg-cta mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white">Termin wählen <ArrowRight size={15} /></Link>
               </div>
             </div>
           )}

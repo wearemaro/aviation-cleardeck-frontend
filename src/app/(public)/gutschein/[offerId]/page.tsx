@@ -33,11 +33,10 @@ export default function VoucherBuyPage() {
           <h1 className="mt-4 text-2xl font-medium tracking-tight text-ink sm:text-3xl">Dein Gutschein ist fertig</h1>
           <p className="mt-2 text-mute">Eine Kopie geht an {v.buyer.email}. Drucken oder als PDF speichern:</p>
         </div>
-        <div className="overflow-hidden rounded-3xl bg-night text-white shadow-[0_40px_90px_-40px_rgba(7,11,26,0.8)] print:shadow-none">
+        <div className="overflow-hidden rounded-3xl bg-night text-white print:shadow-none">
           <OfferArt offer={offer} big className="h-48" />
           <div className="relative p-8">
-            <div className="pointer-events-none absolute -right-16 bottom-0 h-56 w-56 rounded-full bg-accent opacity-25 blur-[80px]" />
-            <div className="relative flex items-center gap-2"><LogoMark gradient className="h-6 w-auto" /><span className="font-data text-[10px] uppercase tracking-[0.18em] text-white/50">Rundflug-Gutschein</span></div>
+            <div className="relative flex items-center gap-2"><LogoMark gradient className="h-6 w-auto" /><span className="text-xs text-white/50">Rundflug-Gutschein</span></div>
             <div className="relative mt-5 text-white/60">Für</div>
             <div className="relative font-display text-3xl font-medium">{v.recipientName}</div>
             {v.message && <p className="relative mt-3 max-w-lg italic text-white/75">„{v.message}“</p>}
@@ -45,7 +44,7 @@ export default function VoucherBuyPage() {
             <div className="relative text-sm text-white/60">{offer.durationMin} Min. · bis {offer.maxPax} {offer.maxPax > 1 ? "Personen" : "Person"} · {org.name}, {org.airfield}</div>
             <div className="relative mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-white/15 pt-6">
               <div>
-                <div className="font-data text-[10px] uppercase tracking-[0.16em] text-white/45">Gutscheincode</div>
+                <div className="text-xs text-white/45">Gutscheincode</div>
                 <div className="mt-1 font-data text-2xl tracking-wider text-white">{v.code}</div>
               </div>
               <div className="text-right text-sm text-white/60">gültig bis {new Date(v.validUntil + "T00:00").toLocaleDateString("de-DE")}<br />einlösen unter <span className="text-white">/gutschein-einloesen</span></div>
@@ -95,7 +94,7 @@ export default function VoucherBuyPage() {
               <span>Ich akzeptiere die Teilnahmebedingungen der Flugschule und die Plattform-AGB.</span>
             </label>
           </div>
-          <button disabled={!ok} onClick={() => setCode(buyVoucher({ offerId: offer.id, buyer: { name: f.buyer.trim(), email: f.email.trim() }, recipientName: f.recipient.trim(), message: f.message.trim() }))} className="bg-cta glow-cta flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed">
+          <button disabled={!ok} onClick={() => setCode(buyVoucher({ offerId: offer.id, buyer: { name: f.buyer.trim(), email: f.email.trim() }, recipientName: f.recipient.trim(), message: f.message.trim() }))} className="bg-cta flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition hover:bg-accent-600 disabled:cursor-not-allowed">
             <Gift size={16} /> Jetzt kaufen · {eur(offer.price)}
           </button>
         </section>
