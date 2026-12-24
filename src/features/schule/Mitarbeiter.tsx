@@ -2,7 +2,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { css, liste } from "./Seite";
+import { css, istEng, liste } from "./Seite";
 import { Verweis } from "./Verweis";
 import { Gemeinsam } from "./gemeinsam";
 
@@ -22,8 +22,8 @@ export default class Mitarbeiter extends Gemeinsam {
   constructor(props) {
     super(props);
     const w = this.wahlVon('', ['ABG', 'JKR', 'OPE', 'MWI']);
-    this.state = { sel: w || 'ABG', tab: 'ueb', month: 'nov', only: false, query: '', toast: '', fragen: false, q: null, narrow: typeof window !== 'undefined' && window.innerWidth < 760, list: !w };
-    this.mess = () => { const k = window.innerWidth < 760; if (k !== this.state.narrow) this.setState({ narrow: k }); };
+    this.state = { sel: w || 'ABG', tab: 'ueb', month: 'nov', only: false, query: '', toast: '', fragen: false, q: null, narrow: typeof window !== 'undefined' && window.innerWidth < 760, list: !w, eng: istEng() };
+    this.mess = () => { const k = window.innerWidth < 760, eng = istEng(); if (k !== this.state.narrow || eng !== this.state.eng) this.setState({ narrow: k, eng: eng }); };
   }
 
   renderVals() {
@@ -169,7 +169,7 @@ export default class Mitarbeiter extends Gemeinsam {
     const questions = Q.map((x) => ({ num: x[0], title: x[1], text: x[2], pick: () => this.setState({ q: x[0] }), boxStyle: 'display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;border:1px solid ' + (S.q === x[0] ? 'var(--color-sky-600)' : 'var(--color-line)') + ';background:' + (S.q === x[0] ? 'var(--color-sky-faint)' : 'var(--color-white)') + ';' }));
 
     return {
-      navStd: this.navStd('Mitarbeiter', 'Flugschulleitung'), narrow: S.narrow, showList: !S.narrow || S.list, showDetail: !S.narrow || !S.list, toList: set({ list: true }),
+      navStd: this.navStd('Mitarbeiter', 'Flugschulleitung'), narrow: S.narrow, eng: S.eng, showList: !S.eng || S.list, showDetail: !S.eng || !S.list, toList: set({ list: true }),
       query: S.query, onQuery: (ev) => this.setState({ query: ev && ev.target ? ev.target.value : '' }), groups: groups, noRows: !groups.length, teamTotal: hm(ORDER.reduce((a, id) => a + totNov(id), 0)) + ' h',
       card: card, cardHalf: card + 'flex:1 1 320px;', grid: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;',
       sel: { code: S.sel, name: p.name, tags: p.tags.map((t) => ({ t: t })) },
@@ -212,7 +212,7 @@ export default class Mitarbeiter extends Gemeinsam {
 <div className="border-t border-t-line px-2.5 pt-2.5 pb-0.5 flex justify-between items-baseline gap-2.5 text-[13px]"><span className="text-mute">Zusammen im November</span>
 <span className="font-semibold">{v.teamTotal}</span></div>
 <Verweis className="text-link hover:text-sky-ink text-[13px] font-medium no-underline px-2.5 pt-0 pb-1.5" data-wahl="auszahlung" href="/app/abrechnung">Zur Auszahlung ›</Verweis></section></> : null}
-{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.narrow ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
+{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.eng ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
 <section className="bg-white border border-line rounded-2xl flex flex-col karte"><div className="flex flex-wrap items-center gap-3.5 px-4.5 pt-4.5 pb-4"><div className="flex-[0_0_52px] h-13 rounded-full bg-sky-soft text-sky-ink flex items-center justify-center text-[14px] font-semibold">{v.sel?.code}</div>
 <div className="flex-[1_1_220px] min-w-0"><h2 className="m-0 text-[20px] font-semibold">{v.sel?.name}</h2>
 <div className="flex gap-1.5 mt-1.5 flex-wrap">{liste(v.sel?.tags).map((t: any, i0: number) => (<span key={i0} className="text-[12px] py-0.5 px-2 rounded-full bg-well text-ink-2">{t?.t}</span>))}</div></div></div>

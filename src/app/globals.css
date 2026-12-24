@@ -100,10 +100,13 @@ h1, .font-display { font-family: var(--font-display); }
   .zeile-voll { flex: 1 1 auto; align-items: stretch; }
   .zeile-voll > div > .karte:nth-last-child(1 of .karte) { flex-grow: 1; }
   .zeile-voll [class*="max-h-1"] { max-height: none; }
-  .zeile-voll > .liste-links { position: sticky; top: 5.25rem; align-self: flex-start; min-height: calc(100dvh - 13rem); }
   /* lange Seiten: rechte Spalte läuft mit, statt leer bis unten gestreckt zu werden */
   .zeile-ruhig { align-items: flex-start; }
   .zeile-ruhig > div > .karte:nth-last-child(1 of .karte) { flex-grow: 0; }
+}
+/* erst, wenn Liste und Detail nebeneinander passen; sonst würde die Liste das Detail verdecken (siehe ZWEISPALTIG_AB in Seite.tsx) */
+@media (min-width: 1214px) {
+  .zeile-voll > .liste-links { position: sticky; top: 5.25rem; align-self: flex-start; min-height: calc(100dvh - 13rem); }
 }
 @media (min-width: 1700px) {
   .spalten-2 { display: block; columns: 2; column-gap: 16px; }

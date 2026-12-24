@@ -37,6 +37,10 @@ export const liste = (l: any): any[] => (Array.isArray(l) ? l : []);
 
 const KEY = "fo-rolle";
 
+/** Unter dieser Fensterbreite passen Liste und Detail nicht nebeneinander: Dann ist immer nur eins davon zu sehen. Gleicher Wert bei .liste-links in globals.css. */
+const ZWEISPALTIG_AB = 1214;
+export const istEng = () => typeof window !== "undefined" && window.innerWidth < ZWEISPALTIG_AB;
+
 export abstract class Seite extends Component<any, any> {
   rolle?: string;
   ich?: string;
@@ -60,6 +64,11 @@ export abstract class Seite extends Component<any, any> {
     if (!this.merken) return;
     window.removeEventListener("pointerdown", this.merken, true);
     window.removeEventListener("click", this.merken, true);
+  }
+
+  /** Klappt die Liste auf oder zu, beginnt die neue Ansicht oben. */
+  componentDidUpdate(_p: any, vorher: any) {
+    if (this.state?.eng && typeof this.state.list === "boolean" && vorher.list !== this.state.list) window.scrollTo(0, 0);
   }
 
   /** Wer angemeldet ist, bestimmt die Rollenauswahl in der Seitenleiste. */

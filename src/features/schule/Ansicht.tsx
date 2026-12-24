@@ -24,6 +24,7 @@ const SEITEN = {
   FlugEintragenMobil: lade(() => import("./FlugHandy")),
   Schueler: lade(() => import("./Schueler")),
   Praxis: lade(() => import("./Praxis")),
+  Fragen: lade(() => import("./Fragen")),
   Debriefing: lade(() => import("./Debriefing")),
   Debriefings: lade(() => import("./Debriefings")),
   Theorie: lade(() => import("./Theorie")),

@@ -2,7 +2,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { css, liste } from "./Seite";
+import { css, istEng, liste } from "./Seite";
 import { Verweis } from "./Verweis";
 import { Gemeinsam } from "./gemeinsam";
 import { Pfeil } from "./Felder";
@@ -25,8 +25,8 @@ export default class Dokumente extends Gemeinsam {
     // Kommt man von einem Schüler oder Flugzeug, ist hier gleich dieselbe Auswahl offen
     const ac = ['EXMA', 'EXMB', 'EXMC', 'MXMU', 'EXMD'], per = ['SNO', 'PWE', 'LHO', 'TBR', 'MKA', 'JEN', 'LUM', 'FOH', 'HSE', 'ABG', 'JKR', 'OPE', 'MWI'];
     const w = this.wahlVon('', ac.concat(per)), n = typeof window !== 'undefined' && window.innerWidth < 760;
-    this.state = { art: ac.indexOf(w) >= 0 ? 'ac' : 'per', sel: { per: per.indexOf(w) >= 0 ? w : 'SNO', ac: ac.indexOf(w) >= 0 ? w : 'EXMA' }, only: false, query: '', grp: {}, det: null, msg: '', narrow: n, list: !w };
-    this.mess = () => { const k = window.innerWidth < 760; if (k !== this.state.narrow) this.setState({ narrow: k }); };
+    this.state = { art: ac.indexOf(w) >= 0 ? 'ac' : 'per', sel: { per: per.indexOf(w) >= 0 ? w : 'SNO', ac: ac.indexOf(w) >= 0 ? w : 'EXMA' }, only: false, query: '', grp: {}, det: null, msg: '', narrow: n, list: !w, eng: istEng() };
+    this.mess = () => { const k = window.innerWidth < 760, eng = istEng(); if (k !== this.state.narrow || eng !== this.state.eng) this.setState({ narrow: k, eng: eng }); };
   }
 
   renderVals() {
@@ -179,7 +179,7 @@ export default class Dokumente extends Gemeinsam {
     const top = op.length ? op[0].kind : 'ok', nOpen = LIST.filter((o) => openOf(o).length).length;
     const order = its.slice().sort((a, b) => RANK[b.kind] - RANK[a.kind]);
     return {
-      me: me, navStd: this.navStd('Dokumente', me.role), narrow: S.narrow, showList: !S.narrow || S.list, showDetail: !S.narrow || !S.list, toList: go({ list: true }),
+      me: me, navStd: this.navStd('Dokumente', me.role), narrow: S.narrow, eng: S.eng, showList: !S.eng || S.list, showDetail: !S.eng || !S.list, toList: go({ list: true }),
       arts: arts, query: S.query, onQuery: (ev) => this.setState({ query: ev && ev.target ? ev.target.value : '' }), ph: ac ? 'Kennzeichen' : 'Name suchen',
       toggleOpen: go({ only: !S.only }), onlyOn: S.only ? 'true' : 'false', nOpen: String(nOpen),
       onlyStyle: 'flex:0 0 auto;height:40px;padding:0 12px;border-radius:12px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;' + (S.only ? 'background:var(--color-sky-soft);border:1.5px solid var(--color-sky-600);color:var(--color-sky-ink);font-weight:600;' : 'background:var(--color-white);border:1px solid var(--color-line-2);color:var(--color-ink);'),
@@ -215,7 +215,7 @@ export default class Dokumente extends Gemeinsam {
 <span style={css(r?.hintStyle)}><span style={css(r?.dot)} />
 <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{r?.hint}</span></span></span></button>))}</Fragment>))}
 {v.noRows ? <><div className="text-[13px] text-mute p-2.5">Nichts gefunden.</div></> : null}</div></section></> : null}
-{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.narrow ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
+{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.eng ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
 <section className="bg-white border border-line rounded-2xl p-4.5 flex flex-col gap-4 karte"><div className="flex flex-wrap items-center gap-3.5"><div className="flex-[0_0_52px] h-13 rounded-full bg-sky-soft text-sky-ink flex items-center justify-center text-[14px] font-semibold">{v.sel?.code}</div>
 <div className="flex-[1_1_220px] min-w-0"><h2 className="m-0 text-[20px] font-semibold">{v.sel?.name}</h2>
 <div className="flex gap-1.5 mt-1.5 flex-wrap">{liste(v.sel?.tags).map((t: any, i0: number) => (<span key={i0} className="text-[12px] py-0.5 px-2 rounded-full bg-well text-ink-2">{t?.t}</span>))}</div></div>

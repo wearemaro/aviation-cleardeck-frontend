@@ -2,7 +2,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { css, liste } from "./Seite";
+import { css, istEng, liste } from "./Seite";
 import { Verweis } from "./Verweis";
 import { Gemeinsam } from "./gemeinsam";
 import { Pfeil } from "./Felder";
@@ -26,11 +26,11 @@ export default class Schueler extends Gemeinsam {
     super(props);
     // Auswahl aus einem anderen Reiter; mit „-dok“ öffnen sich gleich die Dokumente
     const ids = ['SNO', 'LHO', 'TBR', 'PWE', 'MKA', 'LUM', 'JEN', 'FOH', 'HSE'], w = this.wahlVon('', ids.concat(ids.map((x) => x + '-dok')));
-    this.state = { role: this.rolleVon('buero', { buero: 'buero', fi: 'fi' }), sel: w.slice(0, 3) || 'SNO', tab: w.length > 3 ? 'dok' : 'ueb', list: !w, narrow: typeof window !== 'undefined' && window.innerWidth < 760, only: false, grp: {}, openP: {}, fragen: false, q: null, query: '', ovr: {}, adj: false, adjK: null, adjE: null, adjWhy: '', adjErr: '', up: null, upl: {}, pend: {}, back: {}, chk: null, docMsg: '' };
+    this.state = { role: this.rolleVon('buero', { buero: 'buero', fi: 'fi' }), sel: w.slice(0, 3) || 'SNO', tab: w.length > 3 ? 'dok' : 'ueb', list: !w, eng: istEng(), narrow: typeof window !== 'undefined' && window.innerWidth < 760, only: false, grp: {}, openP: {}, fragen: false, q: null, query: '', ovr: {}, adj: false, adjK: null, adjE: null, adjWhy: '', adjErr: '', up: null, upl: {}, pend: {}, back: {}, chk: null, docMsg: '' };
     if (w === 'PWE-dok') this.state.chk = 'Medical';
     // Auf schmalen Bildschirmen gleich zu den Dokumenten rollen
     this.zeigDok = () => { if (this.state.narrow) setTimeout(() => { if (this._dokEl && this._dokEl.scrollIntoView) this._dokEl.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 120); };
-    this.mess = () => { const k = window.innerWidth < 760; if (k !== this.state.narrow) this.setState({ narrow: k }); };
+    this.mess = () => { const k = window.innerWidth < 760, eng = istEng(); if (k !== this.state.narrow || eng !== this.state.eng) this.setState({ narrow: k, eng: eng }); };
   }
 
   renderVals() {
@@ -241,7 +241,7 @@ export default class Schueler extends Gemeinsam {
     const adjEs = [0, 3, 6, 12].map((n) => ({ label: n ? '+' + n + ' Monate' : 'keine', style: chipA(curE === n), pick: () => this.setState({ adjE: n, adjErr: '' }) }));
     const adjSave = () => { const changed = curK !== fr0.k || curE !== fr0.ext; if (!changed) { this.setState({ adj: false, adjErr: '' }); return; } if (!String(S.adjWhy || '').trim()) { this.setState({ adjErr: 'Bitte kurz begründen, warum die Fristen abweichen.' }); return; } this.setState({ ovr: Object.assign({}, S.ovr, { [S.sel]: { k: curK, ext: curE, why: String(S.adjWhy).trim() } }), adj: false, adjErr: '' }); };
     return {
-      navStd: this.navStd('Schüler', me.role), roles: roles, me: me, office: office, narrow: S.narrow, showList: !S.narrow || S.list, showDetail: !S.narrow || !S.list, toList: set({ list: true }),
+      navStd: this.navStd('Schüler', me.role), roles: roles, me: me, office: office, narrow: S.narrow, eng: S.eng, showList: !S.eng || S.list, showDetail: !S.eng || !S.list, toList: set({ list: true }),
       query: S.query, onQuery: (ev) => this.setState({ query: ev && ev.target ? ev.target.value : '' }), groups: groups, noRows: !groups.length, nOffen: String(nOffen), onlyOn: S.only ? 'true' : 'false', toggleOnly: set({ only: !S.only }),
       onlyStyle: 'flex:0 0 auto;height:40px;padding:0 12px;border-radius:12px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;' + (S.only ? 'background:var(--color-sky-soft);border:1.5px solid var(--color-sky-600);color:var(--color-sky-ink);font-weight:600;' : 'background:var(--color-white);border:1px solid var(--color-line-2);color:var(--color-ink);'),
       sel: { code: S.sel, name: p.name, tags: p.tags.map((t) => ({ t: t })) }, isStudent: isStudent, isCharter: !isStudent, go: go, tabs: tabs, grid: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;',
@@ -284,7 +284,7 @@ export default class Schueler extends Gemeinsam {
 <span style={css(r?.hintStyle)}><span style={css(r?.dot)} />
 <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{r?.hint}</span></span></span></button>))}</Fragment>))}
 {v.noRows ? <><div className="text-[13px] text-mute p-2.5">Niemand gefunden.</div></> : null}</div></section></> : null}
-{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.narrow ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
+{v.showDetail ? <><div className="flex-[3_1_560px] min-w-0 flex flex-col gap-4">{v.eng ? <><button className="self-start min-h-10 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-ink text-[14px] font-medium cursor-pointer" onClick={v.toList}>‹ Zur Liste</button></> : null}
 <section className="bg-white border border-line rounded-2xl flex flex-col overflow-hidden karte"><div className="flex flex-wrap items-center gap-3.5 px-4.5 pt-4.5 pb-4"><div className="flex-[0_0_52px] h-13 rounded-full bg-sky-soft text-sky-ink flex items-center justify-center text-[14px] font-semibold">{v.sel?.code}</div>
 <div className="flex-[1_1_220px] min-w-0"><h2 className="m-0 text-[20px] font-semibold">{v.sel?.name}</h2>
 <div className="flex gap-1.5 mt-1.5 flex-wrap">{liste(v.sel?.tags).map((t: any, i0: number) => (<span key={i0} className="text-[12px] py-0.5 px-2 rounded-full bg-well text-ink-2">{t?.t}</span>))}</div></div>

@@ -2,15 +2,16 @@
 "use client";
 
 import { Fragment } from "react";
-import { css, liste } from "./Seite";
+import { css, istEng, liste } from "./Seite";
 import { Verweis } from "./Verweis";
 import { Gemeinsam } from "./gemeinsam";
 import { Pfeil } from "./Felder";
+import Fragen from "./Fragen";
 
 export default class Praxis extends Gemeinsam {
   constructor(props) {
     super(props);
-    this.state = { ich: this.rolleVon('SNO', { SNO: 'SNO', PWE: 'PWE' }), role: this.rolleVon('schueler', { buero: 'buero', fi: 'fi', schueler: 'schueler' }), stu: this.wahlVon('SNO', ['SNO', 'LHO', 'TBR', 'PWE']), sel: null, ph: {}, open: {}, ready: { SNO: false, LHO: true, TBR: false, PWE: true }, toast: '' };
+    this.state = { ich: this.rolleVon('SNO', { SNO: 'SNO', PWE: 'PWE' }), role: this.rolleVon('schueler', { buero: 'buero', fi: 'fi', schueler: 'schueler' }), stu: this.wahlVon('SNO', ['SNO', 'LHO', 'TBR', 'PWE']), sel: null, ph: {}, open: {}, ready: { SNO: false, LHO: true, TBR: false, PWE: true }, ein: {}, plan: false, stoff: false, toast: '' };
   }
 
   zeichnung(k) {
@@ -630,10 +631,10 @@ export default class Praxis extends Gemeinsam {
     };
     // Schüler: Stand im Ausbildungsplan, nächster Termin, letzte Bemerkung des Fluglehrers
     const ST = {
-      SNO: { name: 'Sara Nolte', upTo: 12, rep: { 13: '1. Versuch am 10.11., 2. Versuch heute 09:30' }, when: 'heute 14:00', note: ['JONAS KRÖGER · 12.11.', 'Gute Platzrunden, Funk sicher. Beim Ausschweben noch zu früh gezogen. Nächstes Mal: Landung ohne Klappen und Durchstarten aus geringer Höhe.'] },
-      LHO: { name: 'Lena Hoff', upTo: 10, rep: { 11: '1. Versuch am 11.11.' }, when: 'Fr, 13.11. · 09:00', note: ['ANNA BERG · 11.11.', 'Seitenwindlandung noch unsicher, Vorhaltewinkel zu spät gesetzt.'] },
-      TBR: { name: 'Tim Brandt', upTo: 17, rep: { 18: '1. Versuch am 07.11.' }, when: 'Sa, 14.11. · 08:00', note: ['OLE PETERS · 07.11.', 'Notlandefeld zu spät gewählt, Checkliste gut.'] },
-      PWE: { name: 'Paul Weber', upTo: 27, ok: [29, 30], rep: { 28: '1. Versuch am 07.11., 2. Versuch heute 08:30, Debriefing noch offen' }, when: 'Sa, 14.11. · 08:00', note: ['OLE PETERS · 11.11.', 'Standlinien im Simulator jetzt deutlich sicherer. Im Flugzeug bestätigen: zwei Standlinien ohne Hilfe.'] }
+      SNO: { name: 'Sara Nolte', upTo: 12, rep: { 13: '1. Versuch am 10.11., 2. Versuch heute 09:30' }, when: 'heute 14:00', zul: ['teil', 'Jonas Kröger, 12.11.'], note: ['JONAS KRÖGER · 12.11.', 'Gute Platzrunden, Funk sicher. Beim Ausschweben noch zu früh gezogen. Nächstes Mal: Landung ohne Klappen und Durchstarten aus geringer Höhe.'] },
+      LHO: { name: 'Lena Hoff', upTo: 10, rep: { 11: '1. Versuch am 11.11.' }, when: 'Fr, 13.11. · 09:00', zul: ['gut', 'Anna Berg, 11.11.'], note: ['ANNA BERG · 11.11.', 'Seitenwindlandung noch unsicher, Vorhaltewinkel zu spät gesetzt.'] },
+      TBR: { name: 'Tim Brandt', upTo: 17, rep: { 18: '1. Versuch am 07.11.' }, when: 'Sa, 14.11. · 08:00', zul: ['gut', 'Ole Peters, 07.11.'], note: ['OLE PETERS · 07.11.', 'Notlandefeld zu spät gewählt, Checkliste gut.'] },
+      PWE: { name: 'Paul Weber', upTo: 27, ok: [29, 30], rep: { 28: '1. Versuch am 07.11., 2. Versuch heute 08:30, Debriefing noch offen' }, when: 'Sa, 14.11. · 08:00', zul: ['teil', 'Ole Peters, 11.11.'], note: ['OLE PETERS · 11.11.', 'Standlinien im Simulator jetzt deutlich sicherer. Im Flugzeug bestätigen: zwei Standlinien ohne Hilfe.'] }
     };
     const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
     const stuOf = (code) => {
@@ -651,7 +652,9 @@ export default class Praxis extends Gemeinsam {
     const sel = S.sel || X.next;
     const L0 = PL[sel - 1];
     const timeOf = (l) => (l[3] && l[4] ? hm(l[3]) + ' h + ' + hm(l[4]) + ' h allein' : (l[4] ? hm(l[4]) + ' h allein' : hm(l[3]) + ' h'));
-    const pick = (n) => () => this.setState({ sel: n, toast: '' });
+    // Passt der Plan nicht neben die Flugstunde, klappt er nach der Auswahl zu bzw. die Flugstunde rollt ins Bild
+    const zeigen = () => { if (istEng()) this._detail?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    const pick = (n) => () => this.setState(Object.assign({ sel: n, toast: '' }, S.role !== 'schueler' && istEng() ? { plan: false } : {}), zeigen);
 
     // Fortschrittsleiste
     const SEG = { ok: 'background:var(--color-ok);', rep: 'background:var(--color-warn);', next: 'background:var(--color-white);box-shadow:inset 0 0 0 2px var(--color-sky-600);', open: 'background:var(--color-well);' };
@@ -707,13 +710,30 @@ export default class Praxis extends Gemeinsam {
       skPr: full.sk === 'pr', skSt: full.sk === 'st', skNl: full.sk === 'nl', skNav: full.sk === 'nav',
       skBild: gross !== null, skSrc: gross ? gross.src : '', skAlt: gross ? 'Skizze: ' + gross.alt : '',
       vals: full.vals.map((v) => ({ k: v[0], v: v[1] })),
-      hasReady: isNextSel, canTick: isStu, ticked: ticked ? 'true' : 'false',
-      readyTitle: isStu ? (ticked ? 'Vorbereitet' : 'Alles gelesen?') : (ticked ? first + ' hat sich vorbereitet' : first + ' hat sich noch nicht vorbereitet'),
-      readySub: isStu ? (ticked ? 'Anna sieht vor der Stunde, dass du vorbereitet bist. Du kannst das Häkchen jederzeit wieder entfernen.' : 'Setze das Häkchen, wenn du Ziel, Ablauf und Manöver durchgegangen bist. Anna sieht es vor der Stunde.') : (ticked ? 'Häkchen gesetzt am 12.11. um 11:05. Du kannst im Briefing gleich auf die offenen Punkte eingehen.' : 'Noch kein Häkchen. Plane im Briefing etwas mehr Zeit ein.'),
+      hasReady: isNextSel && isStu, canTick: isStu, ticked: ticked ? 'true' : 'false',
+      readyTitle: ticked ? 'Vorbereitet' : 'Alles gelesen?',
+      readySub: ticked ? 'Anna sieht vor der Stunde, dass du vorbereitet bist. Du kannst das Häkchen jederzeit wieder entfernen.' : 'Setze das Häkchen, wenn du Ziel, Ablauf und Manöver durchgegangen bist. Anna sieht es vor der Stunde.',
       readyBox: 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;' + (ticked ? 'background:var(--color-ok-soft);border:1px solid var(--color-ok-line);color:var(--color-ok-ink);' : 'background:var(--color-paper);border:1px solid var(--color-line);color:var(--color-ink-2);'),
       tickLabel: ticked ? '✓ Ich bin vorbereitet' : 'Ich bin vorbereitet',
       tickStyle: 'min-height:42px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;' + (ticked ? 'background:var(--color-ok-ink);color:var(--color-white);border:1px solid var(--color-ok-ink);' : 'background:var(--color-white);color:var(--color-ink);border:1px solid var(--color-line-2);'),
       tick: () => this.setState({ ready: Object.assign({}, S.ready, { [stuCode]: !ticked }) })
+    };
+
+    // Fluglehrer und Büro: vorbereitet?, letztes Mal, Fragen (eigene Datei „Fragen“), Gesamteindruck. Der Schüler sieht weder Fragen noch Eindruck.
+    const EIN = { gut: ['Gut', 'gut vorbereitet', 'var(--color-ok-soft)', 'var(--color-ok-ink)', 'var(--color-ok)'], teil: ['Teilweise', 'teilweise vorbereitet', 'var(--color-warn-soft)', 'var(--color-warn-ink)', 'var(--color-warn)'], nicht: ['Nicht', 'nicht vorbereitet', 'var(--color-warn-soft)', 'var(--color-warn-ink)', 'var(--color-warn)'] };
+    const ein = S.ein[stuCode] || '', istFi = S.role === 'fi';
+    const fk = {
+      ziel: 'Ziel für ' + first + ': ' + full.ziel, nr: sel, ich: istFi ? 'ABG' : 'BLA', first: first, dran: !isStu && isNextSel, kann: istFi,
+      vor: ticked ? first + ' hat sich vorbereitet' : first + ' hat sich noch nicht vorbereitet',
+      vorSub: ticked ? 'Häkchen gesetzt am 12.11. um 11:05.' : 'Plane im Briefing etwas mehr Zeit ein.',
+      vorBox: 'flex:1 1 240px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;' + (ticked ? 'background:var(--color-ok-soft);border:1px solid var(--color-ok-line);color:var(--color-ok-ink);' : 'background:var(--color-paper);border:1px solid var(--color-line);color:var(--color-ink-2);'),
+      zuletzt: 'Letztes Mal ' + EIN[X.st.zul[0]][1], zuletztSub: 'Eindruck von ' + X.st.zul[1],
+      einTitel: 'Wie gut war ' + first + ' vorbereitet?',
+      stufen: ['gut', 'teil', 'nicht'].map((k) => { const on = ein === k; return { t: EIN[k][0], on: on ? 'true' : 'false', pick: () => this.setState({ ein: Object.assign({}, S.ein, { [stuCode]: on ? '' : k }) }),
+        s: 'flex:1 1 110px;min-height:46px;padding:0 14px;border-radius:12px;font-size:14px;cursor:pointer;' + (on ? 'background:' + EIN[k][2] + ';color:' + EIN[k][3] + ';border:1.5px solid ' + EIN[k][4] + ';font-weight:600;' : 'background:var(--color-white);color:var(--color-ink);border:1px solid var(--color-line-2);font-weight:500;') }; }),
+      einSub: istFi ? (ein ? 'Gespeichert. Der nächste Fluglehrer sieht den Eindruck vor der folgenden Flugstunde, ' + first + ' sieht ihn nicht. Nochmal antippen nimmt ihn zurück.' : 'Ein Tipp nach den Fragen genügt, freiwillig. ' + first + ' sieht den Eindruck nicht.') : (ein ? 'Anna Berg: ' + EIN[ein][1] + '.' : 'Noch kein Eindruck. Den gibt der Fluglehrer im Briefing.'),
+      andere: !isStu && !isNextSel, andereText: 'Als Nächstes fliegt ' + first + ' Flugstunde ' + X.next + '. Den Eindruck gibt man dort ab.', zurueckText: 'Zu Flugstunde ' + X.next, zurueck: () => this.setState({ sel: null, ph: {} }),
+      stoffTitel: 'Das liest ' + first + ' zur Vorbereitung', stoffExp: S.stoff ? 'true' : 'false', stoffChev: S.stoff ? '▾' : '▸', stoffTog: () => this.setState({ stoff: !S.stoff })
     };
 
     // Kopf für Schüler
@@ -727,13 +747,14 @@ export default class Praxis extends Gemeinsam {
       readyTxt: ticked ? '✓ vorbereitet' : 'noch nicht vorbereitet',
       readyPill: 'font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;' + (ticked ? 'background:var(--color-ok-ink);color:var(--color-white);' : 'background:var(--color-white);color:var(--color-warn-ink);border:1px solid var(--color-warn-line);'),
       box: 'display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:16px;' + (nRep ? 'background:var(--color-warn-faint);border:1px solid var(--color-warn-line);color:var(--color-warn-ink);' : 'background:var(--color-sky-faint);border:1px solid var(--color-sky-line);color:var(--color-sky-ink);'),
-      go: () => this.setState({ sel: X.next, ph: {} })
+      go: () => this.setState({ sel: X.next, ph: {} }, zeigen)
     };
     // Karten für Fluglehrer
     const stuCards = ['SNO', 'PWE', 'LHO', 'TBR'].map((c) => {
       const y = stuOf(c); const r = !!S.ready[c]; const on = c === stuCode;
       return { code: c, name: y.st.name, lesson: 'Flugstunde ' + y.next + (y.kind(y.next) === 'rep' ? ' · Wiederholung' : '') + ' · ' + PL[y.next - 1][2].replace(/^Übung [^:]+: /, ''), when: y.st.when, on: on ? 'true' : 'false',
-        ready: r ? '✓ vorbereitet' : 'noch nicht vorbereitet',
+        ready: r ? '✓ vorbereitet' : 'noch nicht vorbereitet', hatEin: !!S.ein[c], ein: S.ein[c] ? 'Eindruck: ' + EIN[S.ein[c]][0].toLowerCase() : '',
+        einS: 'font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;' + (S.ein[c] ? 'background:' + EIN[S.ein[c]][2] + ';color:' + EIN[S.ein[c]][3] + ';' : ''),
         pill: 'align-self:flex-start;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;' + (r ? 'background:var(--color-ok-soft);color:var(--color-ok-ink);' : 'background:var(--color-well);color:var(--color-mute);'),
         box: 'display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;background:var(--color-white);' + (on ? 'border:1.5px solid var(--color-sky-600);box-shadow:0 1px 3px rgba(22,25,29,0.08);' : 'border:1px solid var(--color-line);'),
         pick: () => this.setState({ stu: c, sel: null, ph: {} }) };
@@ -745,10 +766,12 @@ export default class Praxis extends Gemeinsam {
     return {
       roles: roles, me: me, navStd: this.navStd('Praxis', me.role),
       isStu: isStu, isFi: !isStu,
-      intro: isStu ? 'Lies vor jeder Flugstunde Ziel, Ablauf und Manöver. So nutzt du die Zeit im Flugzeug am besten.' : (S.role === 'buero' ? 'Sieh, worauf sich die Schüler vorbereiten und wer schon vorbereitet ist.' : 'Sieh, worauf sich deine Schüler vorbereiten und wer schon vorbereitet ist. Die Seite dient dir auch als Grundlage fürs Briefing.'),
+      intro: isStu ? 'Lies vor jeder Flugstunde Ziel, Ablauf und Manöver. So nutzt du die Zeit im Flugzeug am besten.' : (istFi ? 'Wer kommt als Nächstes, wer ist vorbereitet, und welche Fragen passen zur Stunde?' : 'Wer ist vorbereitet, und welche Fragen stellt der Fluglehrer?'),
+      fuss: 'Die Inhalte kommen als Vorlage von ClearDeck nach EASA-Lehrplan (AMC1 FCL.210). Jede Flugschule passt Texte, Werte und Skizzen unter Einstellungen › Ausbildung und Flüge an.' + (isStu ? '' : ' Dort lassen sich auch alle Fragen ändern.') + ' Nach jedem Debriefing zeigt ClearDeck die Bemerkung des Fluglehrers bei der nächsten Flugstunde.',
+      fk: fk, zeigPlan: isStu || S.plan, zeigStoff: isStu || S.stoff, planTog: () => this.setState({ plan: !S.plan }), planExp: S.plan ? 'true' : 'false', planText: S.plan ? 'Zuklappen' : 'Andere Flugstunde ansehen',
       hero: hero, stuCards: stuCards, nextTitle: 'Nächste Schulungen',
       progTitle: isStu ? 'Dein Ausbildungsplan' : 'Ausbildungsplan von ' + X.st.name,
-      progSum: X.nOk + ' von 34 Flugstunden bestanden' + (X.nRep ? ' · ' + X.nRep + ' zu wiederholen' : '') + ' · Feld antippen öffnet die Flugstunde',
+      progSum: X.nOk + ' von 34 Flugstunden bestanden' + (X.nRep ? ' · ' + X.nRep + ' zu wiederholen' : '') + (isStu || S.plan ? ' · Feld antippen öffnet die Flugstunde' : ''),
       segs: segs, phases: phases, d: d
     };
   }
@@ -776,10 +799,13 @@ export default class Praxis extends Gemeinsam {
 {" "}
 <span className="text-[12px] text-mute">{c?.when}</span>
 {" "}
-<span style={css(c?.pill)}>{c?.ready}</span></button>))}</div></section></> : null}
-<section className="bg-white border border-line rounded-2xl py-3.5 px-4 flex flex-col gap-2.5 karte"><div className="flex items-baseline gap-2 flex-wrap"><span className="text-[14px] font-semibold">{v.progTitle}</span>
+<span className="flex flex-wrap gap-1.5"><span style={css(c?.pill)}>{c?.ready}</span>{c?.hatEin ? <span style={css(c?.einS)}>{c?.ein}</span> : null}</span></button>))}</div></section></> : null}
+<section className="bg-white border border-line rounded-2xl py-3.5 px-4 flex flex-col gap-2.5 karte">{v.isStu ? <div className="flex items-baseline gap-2 flex-wrap"><span className="text-[14px] font-semibold">{v.progTitle}</span>
 <span className="text-[12px] text-mute">{v.progSum}</span></div>
-<div className="flex gap-0.5 items-center" role="img" aria-label={v.progSum}>{liste(v.segs).map((g: any, i0: number) => (<button key={i0} style={css(g?.style)} onClick={g?.pick} title={g?.title} aria-label={g?.title} />))}</div>
+: <button className="flex items-center gap-x-2.5 gap-y-1 flex-wrap w-full min-h-8 p-0 border-0 bg-transparent text-ink text-left cursor-pointer" type="button" onClick={v.planTog} aria-expanded={v.planExp}><span className="text-[14px] font-semibold">{v.progTitle}</span>
+<span className="text-[12px] text-mute">{v.progSum}</span>
+<span className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-link">{v.planText}<Pfeil zu={!v.zeigPlan} /></span></button>}
+{v.zeigPlan ? <><div className="flex gap-0.5 items-center" role="img" aria-label={v.progSum}>{liste(v.segs).map((g: any, i0: number) => (<button key={i0} style={css(g?.style)} onClick={g?.pick} title={g?.title} aria-label={g?.title} />))}</div>
 <div className="flex flex-wrap gap-3.5 text-[12px] text-mute"><span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-ok" />
 bestanden</span>
 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-warn" />
@@ -787,8 +813,8 @@ wiederholen</span>
 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-white [box-shadow:inset_0_0_0_2px_var(--color-sky-600)]" />
 als Nächstes</span>
 <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-[3px] bg-well" />
-offen</span></div></section>
-<div className="flex flex-wrap gap-4 items-start zeile-voll"><section className="flex-[1_1_300px] min-w-0 bg-white border border-line rounded-2xl p-2 flex flex-col gap-0.5 karte liste-links">{liste(v.phases).map((ph: any, i0: number) => (<div key={i0} className="flex flex-col gap-0.5"><button style={css(ph?.btn)} onClick={ph?.toggle} aria-expanded={ph?.exp}><span>{ph?.title}</span>
+offen</span></div></> : null}</section>
+<div className="flex flex-wrap gap-4 items-start zeile-voll">{v.zeigPlan ? <section className="flex-[1_1_300px] min-w-0 bg-white border border-line rounded-2xl p-2 flex flex-col gap-0.5 karte liste-links">{liste(v.phases).map((ph: any, i0: number) => (<div key={i0} className="flex flex-col gap-0.5"><button style={css(ph?.btn)} onClick={ph?.toggle} aria-expanded={ph?.exp}><span>{ph?.title}</span>
 {" "}
 <span className="inline-flex items-center gap-2 font-medium"><span>{ph?.count}</span>
 <span aria-hidden="true">{ph?.chev}</span></span></button>
@@ -799,17 +825,26 @@ offen</span></div></section>
 {" "}
 {l?.hasMark ? <>{" "}
 <span style={css(l?.markStyle)}>{l?.mark}</span>
-{" "}</> : null}</button>))}</> : null}</div>))}</section>
-<section className="flex-[8_1_520px] min-w-0 bg-white border border-line rounded-2xl p-5 flex flex-col gap-4.5 karte"><div className="flex flex-col gap-1.5"><div className="flex items-center gap-2 flex-wrap"><span className="text-[11px] font-semibold tracking-[0.04em] text-grey">{v.d?.tag}</span>
+{" "}</> : null}</button>))}</> : null}</div>))}</section> : null}
+<section ref={(el) => { this._detail = el; }} className="scroll-mt-20 flex-[8_1_520px] min-w-0 bg-white border border-line rounded-2xl p-5 flex flex-col gap-4.5 karte"><div className="flex flex-col gap-1.5"><div className="flex items-center gap-2 flex-wrap"><span className="text-[11px] font-semibold tracking-[0.04em] text-grey">{v.d?.tag}</span>
 <span style={css(v.d?.pill)}>{v.d?.state}</span>
 <span className="ml-auto text-[12px] text-mute">{v.d?.time}</span></div>
-<h2 className="m-0 text-[20px] font-semibold leading-[1.3]">{v.d?.title}</h2></div>
-<div className="flex flex-col gap-1 py-3 px-3.5 rounded-xl bg-sky-faint border border-sky-line text-sky-ink"><span className="text-[11px] font-bold tracking-[0.04em]">ZIEL DER STUNDE</span>
-<span className="text-[15px] font-medium leading-[1.45]">{v.d?.ziel}</span></div>
+<h2 className="m-0 text-[20px] font-semibold leading-[1.3]">{v.d?.title}</h2>
+{v.isFi ? <span className="text-[14px] leading-[1.5] text-ink-2">{v.fk?.ziel}</span> : null}</div>
+{v.isStu ? <div className="flex flex-col gap-1 py-3 px-3.5 rounded-xl bg-sky-faint border border-sky-line text-sky-ink"><span className="text-[11px] font-bold tracking-[0.04em]">ZIEL DER STUNDE</span>
+<span className="text-[15px] font-medium leading-[1.45]">{v.d?.ziel}</span></div> : null}
+{v.fk?.dran ? <div className="flex flex-wrap gap-2.5"><div style={css(v.fk?.vorBox)}><span className="text-[14px] font-semibold">{v.fk?.vor}</span><span className="text-[12px] leading-[1.45]">{v.fk?.vorSub}</span></div>
+<div className="flex-[1_1_240px] min-w-0 flex flex-col gap-0.5 py-2.5 px-3.5 rounded-xl bg-paper border border-line text-ink-2"><span className="text-[14px] font-semibold">{v.fk?.zuletzt}</span><span className="text-[12px] leading-[1.45]">{v.fk?.zuletztSub}</span></div></div> : null}
 {v.d?.hasNote ? <><div className="flex flex-col gap-1 py-3 px-3.5 rounded-xl bg-warn-faint border border-warn-line text-warn-ink"><span className="text-[11px] font-bold tracking-[0.04em]">{v.d?.noteHead}</span>
 <span className="text-[14px] leading-[1.45] italic">{v.d?.note}</span>
 <Verweis className="text-link hover:text-sky-ink self-start text-[13px] font-medium" href="/app/debriefings">Alle Debriefings lesen ›</Verweis></div></> : null}
-<div className="flex flex-col gap-2"><span className="text-[15px] font-semibold">Ablauf der Stunde</span>
+{v.isFi ? <><Fragen key={v.fk?.first + v.fk?.nr} stunde={v.fk?.nr} ich={v.fk?.ich} vorname={v.fk?.first} />
+{v.fk?.dran ? <div className="flex flex-col gap-2.5 py-3.5 px-4 rounded-xl border border-line bg-paper"><span id="eindruck" className="text-[15px] font-semibold">{v.fk?.einTitel}</span>
+{v.fk?.kann ? <div role="group" aria-labelledby="eindruck" className="flex flex-wrap gap-2">{liste(v.fk?.stufen).map((e: any, i0: number) => (<button key={i0} type="button" style={css(e?.s)} onClick={e?.pick} aria-pressed={e?.on}>{e?.t}</button>))}</div> : null}
+<span role="status" className="text-[12px] leading-[1.5] text-mute">{v.fk?.einSub}</span></div> : null}
+{v.fk?.andere ? <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3 px-4 rounded-xl bg-paper border border-line text-[13px] leading-[1.45] text-ink-2"><span className="flex-[1_1_240px]">{v.fk?.andereText}</span><button className="min-h-9 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-[13px] font-medium text-sky-ink cursor-pointer" type="button" onClick={v.fk?.zurueck}>{v.fk?.zurueckText}</button></div> : null}
+<button className="flex items-center gap-3 w-full min-h-13 py-2 px-4 border border-line rounded-xl bg-white text-ink text-left cursor-pointer" type="button" onClick={v.fk?.stoffTog} aria-expanded={v.fk?.stoffExp}><span className="flex-1 flex flex-col gap-0.5"><span className="text-[14px] font-semibold">{v.fk?.stoffTitel}</span><span className="text-[12px] text-mute">Ablauf, Manöver Schritt für Schritt, Skizze und Beispielwerte</span></span><Pfeil zu={!v.zeigStoff} /></button></> : null}
+{v.zeigStoff ? <><div className="flex flex-col gap-2"><span className="text-[15px] font-semibold">Ablauf der Stunde</span>
 <div className="flex flex-col">{liste(v.d?.ablauf).map((a: any, i0: number) => (<div key={i0} className="flex gap-3 items-start py-2 px-0 border-t border-t-line"><span className="flex-[0_0_24px] h-6 rounded-full bg-well text-ink-2 inline-flex items-center justify-center text-[12px] font-semibold">{a?.n}</span>
 <span className="flex flex-col gap-0.5 min-w-0"><span className="text-[14px] font-medium">{a?.k}</span>
 <span className="text-[13px] text-mute leading-[1.45]">{a?.v}</span></span></div>))}</div></div>
@@ -897,14 +932,14 @@ offen</span></div></section>
 <div className="flex flex-col gap-1 py-3 px-3.5 rounded-xl bg-info-soft border border-dashed border-info-line"><span className="text-[11px] font-bold tracking-[0.04em] text-info-ink">BEISPIELWERTE CESSNA C172S</span>
 {liste(v.d?.vals).map((v: any, i0: number) => (<div key={i0} className="flex justify-between gap-3 text-[13px] py-1.25 px-0 border-t border-t-info-soft"><span className="text-ink-2">{v?.k}</span>
 <span className="font-semibold text-right">{v?.v}</span></div>))}
-<span className="text-[12px] text-info-ink leading-[1.45] mt-1">Nur Beispielwerte. Maßgeblich sind das Flughandbuch des geflogenen Flugzeugs und das Ausbildungshandbuch der Flugschule.</span></div>
+<span className="text-[12px] text-info-ink leading-[1.45] mt-1">Nur Beispielwerte. Maßgeblich sind das Flughandbuch des geflogenen Flugzeugs und das Ausbildungshandbuch der Flugschule.</span></div></> : null}
 {v.d?.hasReady ? <><div style={css(v.d?.readyBox)}><span className="flex-[1_1_260px] flex flex-col gap-0.5"><span className="text-[14px] font-semibold">{v.d?.readyTitle}</span>
 <span className="text-[12px] leading-[1.45]">{v.d?.readySub}</span></span>
 {" "}
 {v.d?.canTick ? <>{" "}
 <button style={css(v.d?.tickStyle)} onClick={v.d?.tick} aria-pressed={v.d?.ticked}>{v.d?.tickLabel}</button>
 {" "}</> : null}</div></> : null}</section></div>
-<span className="text-[12px] text-mute leading-[1.5]">Die Inhalte kommen als Vorlage von ClearDeck nach EASA-Lehrplan (AMC1 FCL.210). Jede Flugschule passt Texte, Werte und Skizzen unter Einstellungen › Ausbildung und Flüge an. Nach jedem Debriefing zeigt ClearDeck die Bemerkung des Fluglehrers bei der nächsten Flugstunde.</span></div>
+<span className="text-[12px] text-mute leading-[1.5]">{v.fuss}</span></div>
 </>
     );
   }

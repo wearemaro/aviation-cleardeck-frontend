@@ -9,7 +9,7 @@ import { Gemeinsam } from "./gemeinsam";
 export default class Einstellungen extends Gemeinsam {
   constructor(props) {
     super(props);
-    this.state = { grp: { flugarten: 'rundfluege', abrechnung: 'abrechnung' }[this.wahlVon('', ['flugarten', 'abrechnung'])] || 'buchung', fa: this.flugArten(), ar: this.abrRegeln(), ed: null, fragen: false, q: null, vals: {}, planes: {}, toast: '' };
+    this.state = { grp: { flugarten: 'rundfluege', abrechnung: 'abrechnung', ausbildung: 'ausbildung' }[this.wahlVon('', ['flugarten', 'abrechnung', 'ausbildung'])] || 'buchung', fa: this.flugArten(), ar: this.abrRegeln(), ed: null, fragen: false, q: null, vals: {}, planes: {}, toast: '' };
   }
 
   renderVals() {
@@ -60,6 +60,7 @@ export default class Einstellungen extends Gemeinsam {
       ['ausbildung', 'Ausbildung und Flüge', [
         ['prog2', 'Ausbildungsprogramme', 'Übungen, Theoriestunden und Mindestanforderungen je Programm.', 'val', 'PPL(A) · LAPL(A)', '', ['F05']],
         ['praxis', 'Vorbereitung auf die Flugstunde (Reiter „Praxis“)', 'Ziel, Ablauf, Manöver Schritt für Schritt, Skizzen und Beispielwerte je Flugstunde. Vorlage von ClearDeck nach EASA-Lehrplan; Texte, Werte und Skizzen passt die Flugschule an.', 'val', 'Vorlage · bearbeiten', 'p', []],
+        ['fragen', 'Fragen an den Schüler', 'Fluglehrer sehen sie im Reiter „Praxis“ bei der Flugstunde, die ansteht. Schüler sehen sie nie.', 'link', 'Fragen ansehen und ändern', '', [], '/app/einstellungen/fragen'],
         ['kurse', 'Kurse und Fristen', 'Vorlage je Kurs, vorbelegt nach EASA. Beim Schüler wählt das Büro den Kurs; abweichende Fristen je Schüler nur mit Begründung.', 'kurse', [], '', []],
         ['skala', 'Bewertung im Debriefing', '', 'seg', ['4 Stufen', 'Noten 1–5', 'Erreicht / nicht'], 'p', ['F39']],
         ['bueroWer', 'Das Büro bestätigt', '', 'seg', ['Nur Schulungsflüge', 'Alle Flüge'], 'p', ['F43']],
@@ -184,7 +185,7 @@ export default class Einstellungen extends Gemeinsam {
       arRow('sim', 'Simulator', null, 'Fluglehrer')
     ];
     const rows = g[2].map((r) => ({
-      isRegeln: r[3] === 'regeln', regeln: r[3] === 'regeln' ? regeln : [], isGoto: r[3] === 'goto', gotoText: r[3] === 'goto' ? r[4] : '', goto: set({ grp: 'abrechnung', q: null, ed: null }),
+      isRegeln: r[3] === 'regeln', regeln: r[3] === 'regeln' ? regeln : [], isLink: r[3] === 'link', href: r[7], linkText: r[4], isGoto: r[3] === 'goto', gotoText: r[3] === 'goto' ? r[4] : '', goto: set({ grp: 'abrechnung', q: null, ed: null }),
       isArten: r[3] === 'arten', arten: r[3] === 'arten' ? artRows(r[4]) : [], isNew: r[3] === 'arten' && !!E && !E.id && E.kind === r[4], canNew: r[3] === 'arten' && !(E && !E.id && E.kind === r[4]), addLabel: r[3] === 'arten' ? '+ ' + r[4] + 'art anlegen' : '', addArt: () => this.setState({ ed: blankEd(r[4]), toast: '' }), ed: edView,
       label: r[1], help: r[2], hasHelp: !!r[2], isProp: r[5] === 'p',
       isSeg: r[3] === 'seg' || r[3] === 'mail', isVal: r[3] === 'val', isKurse: r[3] === 'kurse', kurse: r[3] === 'kurse' ? KU : [], addKurs: set({ toast: 'Im Dummy ohne Wirkung. Ein neuer Kurs bekommt Name, Art (DTO oder ATO) und seine Fristen; danach ist er beim Schüler wählbar.' }), isPlanes: r[3] === 'planes', planes: r[3] === 'planes' ? planeRows() : [], opts: r[3] === 'seg' ? opt(r[0], r[4]) : (r[3] === 'mail' ? mailOpt(r[4], r[1].replace('E-Mail: ', '')) : []), value: r[3] === 'val' ? r[4] : '',
@@ -228,6 +229,7 @@ export default class Einstellungen extends Gemeinsam {
 <span className="text-[12px] text-mute leading-[1.4]">{pl?.hint}</span></div>
 <div className="flex flex-col gap-1.5 items-start"><div className="flex flex-wrap items-center gap-0.75 bg-well p-0.75 rounded-xl" role="group" aria-label="Zähler"><span className="text-[11px] text-mute py-0 px-1.5">Zähler</span>
 {liste(pl?.zOpts).map((o: any, i2: number) => (<button key={i2} style={css(o?.style)} onClick={o?.pick} aria-pressed={o?.on}>{o?.label}</button>))}</div></div></div>))}</div></> : null}
+{r?.isLink ? <Verweis className="inline-flex items-center min-h-9 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-[13px] text-sky-ink font-medium no-underline" href={r?.href}>{r?.linkText}{" ›"}</Verweis> : null}
 {r?.isGoto ? <><button className="min-h-9 py-0 px-3.5 border border-line-2 rounded-xl bg-white text-[13px] text-sky-ink font-medium cursor-pointer" onClick={r?.goto}>{r?.gotoText}{" ›"}</button></> : null}
 {r?.isRegeln ? <><div className="flex-[1_1_100%] flex flex-col gap-2">{liste(r?.regeln).map((x: any, i1: number) => (<div key={i1} className="flex flex-wrap items-center gap-y-1.5 gap-x-3.5 py-2.5 px-3 border border-line rounded-xl"><span className="flex-[1_1_110px] text-[14px] font-semibold">{x?.name}</span>
 <div className="flex-[0_0_236px] flex flex-col gap-1"><span className="text-[11px] text-mute">Kunde zahlt nach</span>
